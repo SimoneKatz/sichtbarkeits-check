@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sichtbarkeits-Check · Simone Katz Webdesign</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Style+Script&family=Young+Serif&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--pink:#FF0080;--dark:#1A1A2E;--lime:#C6FF3D;--weiss:#FCFCFD;--creme:#FFFAF2;--rosa:#FFE3F1}
+
+/* Neue Mischungen 9.11.: Einstieg und Fragen getrennt */
+body[data-v="D"]{ /* Fragen immer Creme & ruhig */
+  --bg:var(--creme);--fg:var(--dark);--leise:#5a5a6e;
+  --kachel:#fff;--kachel-rand:#ecdfe6;--kachel-fg:var(--dark);
+  --wahl:var(--rosa);--wahl-fg:var(--dark);
+  --knopf:var(--pink);--knopf-fg:#fff;--knopf-rand:var(--pink);
+  --balken:var(--pink);--balken-grund:#f1e6ea;
+  --r:18px;--schatten:0 8px 24px rgba(26,26,46,.08);--randst:1.5px;
+  --blase:#fff;--blase-rand:#ecdfe6;
+}
+body[data-v="D"]{--start-bg:var(--pink);--start-fg:#fff;--start-akz:var(--lime);--sk:var(--lime);--sk-fg:var(--dark)}
+body.auf-start[data-v="D"] .btn{background:var(--sk);color:var(--sk-fg);border-color:var(--sk);box-shadow:none}
+body.auf-start[data-v="D"] .vertrauen{background:rgba(255,255,255,.08)}
+/* F: grosse pinke Kreisflaeche hinter dem Foto */
+
+/* Logo + Bewertung auf dem Einstieg, Varianten 9.11. */
+body.auf-start[data-logo="4"] .kopf{justify-content:center;padding-top:22px}
+body.auf-start[data-logo="4"] .marke{align-items:center;text-align:center}
+body.auf-start[data-logo="4"] .marke-n{font-size:22.6px}
+body.auf-start[data-logo="4"] .marke-z{color:var(--lime);opacity:1;font-size:10px}
+body.auf-start[data-logo="4"] .zurueck{display:none}
+body.auf-start[data-bew="2"] .vertrauen{background:#fff!important;color:var(--dark);border:0;box-shadow:0 10px 30px rgba(26,26,46,.18)}
+
+body[data-knopf="hart"] .btn{box-shadow:5px 5px 0 var(--dark)!important;border:2px solid var(--dark)!important}
+body[data-knopf="hart"] .btn:active{box-shadow:2px 2px 0 var(--dark)!important}
+body[data-knopf="hart"] .kachel{box-shadow:3px 3px 0 var(--dark);border:2px solid var(--dark)}
+body[data-ic="3"] #kacheln{counter-reset:k}
+body[data-ic="3"] .kachel .ic{display:none}
+body[data-ic="3"] .kachel::before{counter-increment:k;content:counter(k,upper-alpha);flex:none;width:28px;height:28px;border-radius:50%;background:var(--pink);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.eigen-zeile{margin-top:12px}
+.eigen-zeile input{width:100%;font:inherit;font-size:16px;padding:14px 16px;border:2px solid var(--dark);border-radius:var(--r);background:#fff;color:var(--dark);box-shadow:3px 3px 0 var(--dark)}
+.eigen-zeile input:focus{outline:3px solid var(--pink);outline-offset:2px}
+.kachel .ic:empty{display:none}
+#kacheln.zwei{grid-template-columns:1fr 1fr!important;gap:10px}
+#kacheln.zwei .kachel{flex-direction:column;gap:8px;padding:12px;position:relative}
+#kacheln.zwei .kachel b{font-size:14.5px}#kacheln.zwei .kachel small{font-size:12px}
+#kacheln.zwei .kachel .haken{position:absolute;top:10px;right:10px}
+#kacheln.zwei .kachel:last-child:nth-child(odd){grid-column:span 2}
+#start .unter{font-family:'Young Serif',Georgia,serif;font-size:min(clamp(24px,5.6vw,38px),4.4vh);line-height:1.15;margin:0 auto 22px;max-width:560px}
+#start .unter .script{font-size:1.3em}
+.bk.lang{align-items:flex-start}
+.kacheln.eins{grid-template-columns:1fr!important}
+.kachel.mit-detail{border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;box-shadow:none!important;transform:none!important}
+.detail-box{margin-top:-12px!important;background:var(--rosa);border:2px solid var(--dark);border-top:1.5px dashed rgba(26,26,46,.35);border-radius:0 0 var(--r) var(--r);padding:12px 16px 16px;box-shadow:3px 3px 0 var(--dark)}
+.detail-box input{box-shadow:none!important;border-width:1.5px!important}
+.trenner{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--leise);margin:6px 0}
+.trenner::before,.trenner::after{content:"";flex:1;height:1.5px;background:#e4d6dd}
+.detail-label{display:block;font-weight:800;font-size:14px;margin-bottom:6px;color:var(--dark)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--fg);min-height:100vh;transition:background .3s,color .3s}
+h1,h2,h3{font-family:'Young Serif',Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance}
+.script{font-family:'Style Script',cursive;font-size:1.35em;line-height:.8;color:var(--start-akz);padding:0 .06em}
+#formular .script{color:var(--pink)}
+p{text-wrap:pretty}
+button{font-family:inherit}
+
+/* Kopf */
+.kopf{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;max-width:760px;margin:0 auto}
+.marke{display:flex;flex-direction:column;line-height:1;background:none;border:0;color:inherit;cursor:pointer;text-align:left}
+.marke-n{font-family:'Young Serif',serif;font-size:17px}
+.marke-z{margin-top:5px;font-size:9px;font-weight:700;letter-spacing:.34em;text-transform:uppercase;opacity:.7}
+.zurueck{background:none;border:0;color:inherit;font-weight:700;font-size:14px;cursor:pointer;padding:6px 2px;visibility:hidden}
+.zurueck.an{visibility:visible}
+
+.screen{display:none;padding:10px 18px 40px}
+.screen.active{display:block;animation:rein .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes rein{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.wrap{max-width:680px;margin:0 auto}
+
+/* Start */
+body.auf-start{background:var(--start-bg);color:var(--start-fg)}
+#start{text-align:center;padding-top:6vh}
+.kicker{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:7px 12px;border-radius:var(--r);background:var(--start-akz);color:var(--dark);margin-bottom:22px}
+#start h1{font-size:min(clamp(42px,10vw,88px),7.5vh);margin-bottom:22px}
+#start .foto-start{width:140px;height:140px}
+@media(min-width:600px){#start .foto-start{width:min(140px,15vh);height:min(140px,15vh)}}
+@media(min-width:900px){#start{padding-top:2vh} #start .klein{margin-top:8px}}
+@media(min-width:700px){#start h1{font-size:min(128px,12.6vh);line-height:.95;margin:0 -120px 14px} #start .unter{font-size:min(24px,2.9vh);margin-bottom:16px} #start .foto-start{width:min(150px,16vh);height:min(150px,16vh);margin-bottom:12px} #start .lead{margin-bottom:18px}}
+@media(min-width:700px) and (max-height:680px){#start{padding-top:0} #start h1{font-size:10.5vh} #start .foto-start{width:13vh;height:13vh} #start .lead{margin-bottom:12px}}
+.zwei-wege{display:grid;width:fit-content;grid-template-columns:auto 1fr;gap:8px 9px;align-items:start;text-align:left;margin:0 auto 24px;font-size:clamp(13px,3.4vw,16px);line-height:1.3}
+.weg-z{display:contents}
+.weg-w{font-weight:700}
+.weg-i{width:1.4em;height:1.4em;margin-top:-.05em;border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:1em;line-height:1}
+.weg-i.ja{color:#1E9E4A}.weg-i.nein{color:#E0201B}
+.weg-t{font-weight:500}
+@media(min-width:700px) and (max-height:680px){.zwei-wege{margin-bottom:12px;gap:5px 9px}}
+.lead{font-size:clamp(16px,4vw,19px);line-height:1.55;max-width:520px;margin:0 auto 30px}
+.foto-start{width:108px;height:108px;border-radius:50%;object-fit:cover;border:4px solid var(--start-akz);margin-bottom:18px}
+.klein{font-size:13px;opacity:.75;margin-top:16px}
+
+/* Knöpfe */
+.btn{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:17px;padding:16px 28px;border-radius:var(--r);background:var(--knopf);color:var(--knopf-fg);border:var(--randst) solid var(--knopf-rand);box-shadow:var(--schatten);cursor:pointer;text-decoration:none;transition:transform .12s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(2px)}
+.btn[disabled]{opacity:.4;cursor:default;transform:none}
+
+/* Fortschritt */
+.fort{display:flex;align-items:center;gap:12px;margin:6px 0 22px;font-size:13px;font-weight:700;color:var(--leise)}
+.balken{flex:1;height:8px;border-radius:99px;background:var(--balken-grund);overflow:hidden}
+.balken i{display:block;height:100%;background:var(--balken);border-radius:99px;transition:width .4s ease}
+
+/* Sprechblase */
+.danke-text{margin:22px 4px 22px;font-size:16px;line-height:1.5}
+.blase-zeile{display:flex;align-items:flex-end;gap:12px;margin-bottom:16px}
+.blase-zeile img{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none;border:2.5px solid var(--pink)}
+.blase{position:relative;background:var(--blase);border:var(--randst) solid var(--blase-rand);border-radius:16px 16px 16px 4px;padding:10px 14px;font-size:15px;line-height:1.4;color:var(--fg)}
+.frage{font-size:clamp(26px,6vw,36px);margin-bottom:8px}
+.hinweis{color:var(--leise);font-size:15px;margin-bottom:20px}
+.hinweis.pflicht{color:var(--dark);font-weight:700;font-size:16px}
+.hinweis .marker{font-weight:800;color:var(--dark);background:url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20200%2024'%20preserveAspectRatio%3D'none'%3E%3Cpath%20d%3D'M3%206%20C%2030%201%2C%2070%202%2C%20110%203%20S%20175%201%2C%20197%204%20L%20195%2017%20C%20170%2015%2C%20130%2019%2C%2095%2018%20S%2030%2022%2C%206%2021%20Z'%20fill%3D'%23C6FF3D'%2F%3E%3Cpath%20d%3D'M14%2021%20C%2060%2019%2C%20120%2018%2C%20186%2015'%20stroke%3D'%23C6FF3D'%20stroke-width%3D'2'%20fill%3D'none'%20opacity%3D'.55'%2F%3E%3C%2Fsvg%3E") no-repeat 0 100%/100% .62em;padding:0 .1em .1em;-webkit-box-decoration-break:clone;box-decoration-break:clone} /* Pinselstrich Lime, 13.11. (Zwei C) */
+
+/* Kacheln */
+.kacheln{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:520px){.kacheln{grid-template-columns:1fr}}
+.kachel{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--kachel);color:var(--kachel-fg);border:var(--randst) solid var(--kachel-rand);border-radius:var(--r);padding:16px;cursor:pointer;transition:transform .12s,background .15s;box-shadow:var(--schatten)}
+.kachel:hover{transform:translateY(-2px)}
+.kachel .ic{font-size:26px;line-height:1;flex:none}
+.kachel b{display:block;font-size:16px;margin-bottom:3px}
+.kachel small{display:block;font-size:13.5px;line-height:1.4;opacity:.75}
+.kachel.gewaehlt{background:var(--wahl);color:var(--wahl-fg);border-color:var(--wahl-fg)}
+.kachel .haken{margin-left:auto;width:22px;height:22px;flex:none;border-radius:6px;border:2px solid currentColor;opacity:.5;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
+.kachel.gewaehlt .haken{opacity:1;background:var(--dark);color:var(--lime);border-color:var(--dark)}
+.weiter-zeile{margin-top:22px;text-align:right}
+
+/* Vertrauen */
+.vertrauen{max-width:680px;margin:34px auto 0;padding:18px;border-radius:var(--r);border:var(--randst) dashed var(--kachel-rand);background:var(--kachel);color:var(--kachel-fg)}
+body.auf-start .vertrauen{background:rgba(255,255,255,.12);color:inherit;border-color:currentColor}
+.v-kopf{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;margin-bottom:8px}
+.v-kopf svg{width:20px;height:20px}
+.sterne{color:#FBBC05;letter-spacing:2px}
+.zitat{font-size:15px;line-height:1.5;font-style:italic}
+.zitat-wer{font-size:13px;margin-top:6px;opacity:.75}
+.v-link{font-size:13px;font-weight:700;color:inherit}
+
+/* Laden */
+#laden{text-align:center;padding-top:16vh}
+.kreis{width:74px;height:74px;margin:0 auto 26px;border-radius:50%;border:7px solid var(--balken-grund);border-top-color:var(--pink);animation:dreh 1s linear infinite}
+@keyframes dreh{to{transform:rotate(360deg)}}
+#laden h2{font-size:26px;margin-bottom:8px}
+#laden p{color:var(--leise)}
+
+/* Steckbrief + Formular */
+.steckbrief{background:#fff;color:var(--dark);border:2px solid var(--dark);border-radius:18px;box-shadow:6px 6px 0 var(--pink);padding:20px 20px 16px;margin:18px 0 30px}
+.steckbrief h3{font-size:24px;line-height:1;margin:0 0 16px}
+.steckbrief h3 .script{color:var(--pink);font-size:1.45em}
+.sb-punkt{margin:0 0 13px}
+.sb-l{display:block;font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--pink);margin-bottom:2px}
+.sb-a{font-family:'Young Serif',Georgia,serif;font-size:21px;line-height:1.2}
+.sb-a span{background:linear-gradient(transparent 58%,var(--lime) 58%);padding:0 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.bekommst{background:#FFE3F1;color:var(--dark);border-radius:14px;padding:14px 16px 8px;margin:-8px 0 30px;text-align:left}
+.bekommst>b{display:block;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--pink);margin-bottom:8px}
+.bk{display:flex;gap:9px;align-items:center;margin:0 0 6px;font-size:14.5px;line-height:1.3}
+.bk span{flex:none;width:22px;height:22px;border-radius:50%;background:var(--pink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.sb-gruss{display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:14px;border-top:1.5px dashed #ecdfe6}
+.sb-gruss img{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2.5px solid var(--pink);flex:none}
+.sb-gruss .t{font-size:15px;line-height:1.3}
+.sb-gruss .n{font-family:'Style Script',cursive;color:var(--pink);font-size:32px;line-height:1}
+.feld{margin-bottom:14px}
+.feld label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.feld label small{font-weight:400;opacity:.7}
+.feld input,.feld textarea{width:100%;font:inherit;font-size:16px;padding:13px 14px;border-radius:var(--r);border:var(--randst) solid var(--kachel-rand);background:var(--kachel);color:var(--kachel-fg)}
+.feld textarea{min-height:84px;resize:vertical}
+.feld input:focus,.feld textarea:focus{outline:3px solid var(--pink);outline-offset:1px}
+.datenschutz{font-size:13px;color:var(--leise);margin-top:12px;line-height:1.5}
+
+/* Danke */
+#danke{text-align:center;padding-top:6vh}
+#danke h2{font-size:clamp(34px,8vw,52px);margin:14px 0 16px}
+#danke .lead{margin-bottom:24px}
+.schritte{text-align:left;max-width:460px;margin:0 auto 26px;display:grid;gap:10px}
+.schritt{display:flex;gap:12px;align-items:flex-start;background:var(--kachel);color:var(--kachel-fg);border:var(--randst) solid var(--kachel-rand);border-radius:var(--r);padding:12px 14px;font-size:15px;line-height:1.45}
+.schritt b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--pink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px}
+
+/* QR-Fenster am Laptop */
+.lp-hinter{position:fixed;inset:0;z-index:60;background:rgba(26,26,46,.78);display:none;align-items:center;justify-content:center;padding:18px}
+.lp-hinter.auf{display:flex}
+.lp{position:relative;background:#fff;color:var(--dark);border-radius:16px;padding:28px 26px 24px;max-width:370px;width:100%;text-align:center}
+.lp h3{font-size:24px;margin-bottom:8px}
+.lp p{font-size:14px;line-height:1.5;margin-bottom:14px}
+.lp .qr{display:inline-block;padding:10px;border:2px solid var(--dark);border-radius:10px;margin-bottom:14px}
+.lp .qr img,.lp .qr canvas{display:block;width:180px;height:180px}
+.lp .oder{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.6;margin-bottom:10px}
+.lp .zu{position:absolute;top:8px;right:12px;background:none;border:0;font-size:26px;cursor:pointer;color:var(--dark)}
+.lp .btn{font-size:15px;padding:12px 20px;background:var(--pink);color:#fff;border-color:var(--pink);box-shadow:none}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-v="D" data-knopf="hart" data-ic="3" data-logo="4" data-bew="2" class="auf-start">
+
+
+<div class="lp-hinter" id="lpHinter">
+  <div class="lp" role="dialog" aria-label="Weiter am Handy">
+    <button class="zu" id="lpZu" aria-label="Schließen">×</button>
+    <h3>Weiter am Handy</h3>
+    <p>Scanne den Code mit deiner Handykamera. WhatsApp öffnet sich mit deiner fertigen Anfrage.</p>
+    <div class="qr" id="lpQr"></div>
+    <p class="oder">oder am Laptop</p>
+    <a class="btn" id="lpWeb" href="#" target="_blank" rel="noopener">Per WhatsApp Web</a>
+  </div>
+</div>
+
+<header class="kopf">
+  <button class="zurueck" id="zurueck" aria-label="Eine Frage zurück">← Zurück</button>
+  <button class="marke" id="markeStart" aria-label="Zum Anfang"><span class="marke-n">Simone Katz🌸</span><span class="marke-z">Webdesign</span></button>
+</header>
+
+<main>
+  <!-- START -->
+  <section class="screen active" id="start">
+    <div class="wrap">
+      <img class="foto-start" src="simone.jpg" alt="Simone Katz mit limegrüner Brille">
+      <div><span class="kicker">Kostenfrei · 6 Fragen · 1 Minute</span></div>
+      <h1>Sichtbarkeits-<br>Check</h1>
+      <p class="unter">Finden dich deine <span class="script">Wunschkundinnen</span>?</p>
+      <div class="zwei-wege">
+        <div class="weg-z"><span class="weg-i ja" aria-hidden="true">✓</span><span class="weg-t">Wie sichtbar bist du?</span></div>
+        <div class="weg-z"><span class="weg-i ja" aria-hidden="true">✓</span><span class="weg-t">Wie viel Potenzial steckt in deiner Region?</span></div>
+      </div>
+      <button class="btn" id="los">Zeig mir, wo ich stehe →</button>
+      <p class="klein">Ohne Anmeldung.</p>
+    </div>
+  </section>
+
+  <!-- FRAGEN werden per Skript gebaut -->
+  <section class="screen" id="frage">
+    <div class="wrap">
+      <div class="fort"><span id="fortText">Frage 1 von 6</span><div class="balken"><i id="fortBalken" style="width:16%"></i></div></div>
+      <div class="blase-zeile"><img src="simone.jpg" alt=""><div class="blase" id="blase"></div></div>
+      <h2 class="frage" id="frageText"></h2>
+      <p class="hinweis" id="frageHinweis"></p>
+      <div class="kacheln" id="kacheln"></div>
+      <div class="eigen-zeile" id="eigenZeile" hidden><input id="eigenWort" placeholder="z. B. verspielt, klar, mystisch" maxlength="40"></div>
+      <div class="eigen-zeile" id="feldZeile" hidden><input id="feldWort" maxlength="60"></div>
+      <div class="weiter-zeile" id="weiterZeile" hidden><button class="btn" id="weiter" disabled>Weiter →</button></div>
+    </div>
+  </section>
+
+  <!-- STECKBRIEF + FORMULAR -->
+  <section class="screen" id="formular">
+    <div class="wrap">
+      <div class="blase-zeile"><img src="simone.jpg" alt=""><div class="blase">Danke dir! Jetzt bin ich dran.</div></div>
+      <h2 class="frage">Ich erstelle deinen individuellen Sichtbarkeits-<span class="script">Check</span>.</h2>
+      <p class="hinweis">Klick unten, um ihn anzufordern.</p>
+      <div class="bekommst"><b>Das bekommst du von mir</b>
+        <div class="bk" id="bkSchrauben"><span>✓</span><div>Deine 3 wichtigsten Stellschrauben für Google, Website und Instagram</div></div>
+        <div class="bk" id="bkGoogle"><span>✓</span><div>Was dein Google-Eintrag in deiner Region zeigt und was dort noch fehlt</div></div>
+        <div class="bk" id="bkWebsite"><span>✓</span><div>Wie deine Website auf den ersten Blick auf neue Kundinnen wirkt</div></div>
+        <div class="bk"><span>✓</span><div>Wo du gerade Sichtbarkeit verschenkst</div></div>
+        <div class="bk"><span>✓</span><div>Kostenfrei, als Bild direkt auf dein Handy</div></div>
+      </div>
+      <form id="form" novalidate>
+        <div class="feld"><label for="fName">Dein Vorname</label><input id="fName" autocomplete="given-name" required></div>
+        <div class="feld"><label for="fLink">Dein Instagram <small>(freiwillig)</small></label><input id="fLink" placeholder="@deinname"></div>
+        <button class="btn" id="senden" type="submit" disabled>Sichtbarkeits-Check anfordern →</button>
+        <p class="datenschutz">Deine Angaben landen nur in deiner WhatsApp-Nachricht an mich. Diese Seite speichert nichts.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- DANKE -->
+  <section class="screen" id="danke">
+    <div class="wrap">
+      <img class="foto-start" src="simone.jpg" alt="Simone Katz">
+      <h2>Fast geschafft, <span class="script" id="dankeName">du</span>!</h2>
+      <p class="lead"><b>Deine Nachricht steht schon in WhatsApp.<br>Drück dort nur noch auf Senden.</b></p>
+      <p class="lead danke-text">Freu mich sehr, dich und dein Herzensbusiness kennenzulernen! Sobald deine Nachricht da ist, mache ich mich an deinen Sichtbarkeits-Check und melde mich persönlich bei dir.</p>
+      <a class="btn" id="nochmal" href="#" target="_blank" rel="noopener">WhatsApp nicht aufgegangen? Hier öffnen</a>
+    </div>
+  </section>
+
+  <!-- VERTRAUEN unter Start und Fragen -->
+  <aside class="vertrauen" id="vertrauen" style="display:none">
+    <div class="v-kopf">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.8-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.4 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
+      <span class="sterne">★★★★★</span> 5,0 bei Google
+    </div>
+    <p class="zitat">„Man merkt einfach, dass sie sich richtig in ein Projekt reinfuchst, mitdenkt und nicht einfach nur etwas ‚abarbeitet‘.“</p>
+    <p class="zitat-wer">Maria Mosca · Inhaberin Mary Beauty</p>
+    <a class="v-link" href="https://g.page/r/CYLOB34p_1O_ECE" target="_blank" rel="noopener">Alle Bewertungen auf Google ansehen →</a>
+  </aside>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const NUMMER='491726013500';
+
+/* ===== Die 6 Fragen ===== */
+const FRAGEN=[
+ {k:'website', kurz:'Website', detail:{label:'Wie lautet deine Website?', ph:'z. B. deine-seite.de', pflicht:['Ja, habe ich'], nur:['Ja, habe ich']}, blase:'Erzähl mal, wo stehst du?',
+  text:'Hast du schon eine Website?', hinweis:'',
+  trenner:1, opt:[['','Ja, habe ich',''],['','Noch keine Website',''],['','Nur Instagram & Co.','']]},
+ {k:'herz', kurz:'Gefunden werden mit', detail:{label:'Deine wichtigste Leistung', ph:'z. B. Wimpernlifting', pflicht:['Beauty & Styling','Medical Beauty','Wellness & Spa','Etwas ganz anderes']}, blase:'Jetzt zu deinem Business.',
+  text:'Womit möchtest du gefunden werden?', hinweis:'Wähl deinen Bereich und schreib deine wichtigste Leistung dazu.',
+  opt:[['','Beauty & Styling',''],['','Medical Beauty',''],['','Wellness & Spa',''],['','Etwas ganz anderes','Auch das passt!']]},
+ {k:'ort', kurz:'Ort', feld:{ph:'z. B. Rottenburg am Neckar'}, blase:'Ganz wichtig für Google.',
+  text:'Wo ist dein Business?', hinweis:'Ort oder Stadtteil, da suchen deine Kundinnen nach dir.', opt:[]},
+ {k:'weg', kurz:'Kundinnen finden mich über', multi:true, max:2, solo:['Weiß ich gar nicht'], blase:'Jetzt mal ehrlich.',
+  text:'Wie finden dich Kundinnen heute?', hinweis:'Wähl bis zu zwei.', mark:'bis zu zwei',
+  opt:[['','Empfehlung',''],['','Instagram & Co.',''],['','Google',''],['','Weiß ich gar nicht','']]},
+ {k:'gefuehl', kurz:'So möchte ich wirken', multi:true, max:2, eigen:'Passt nicht? Dein Wort', blase:'Der erste Eindruck zählt.',
+  text:'Wie sollen neue Kundinnen dich erleben?', hinweis:'Wähl bis zu zwei.', mark:'bis zu zwei',
+  opt:[['','Herzlich & warm',''],
+       ['','Elegant & edel',''],
+       ['','Natürlich & geerdet',''],
+       ['','Lebendig & kreativ',''],
+       ['','Passt nicht? Dein Wort','']]},
+ {k:'schmerz', kurz:'Was bremst', multi:true, max:2, min:2, blase:'Letzte Frage, versprochen.',
+  text:'Was bremst dich gerade?', hinweis:'Welche zwei treffen bei dir am meisten zu?', mark:'Welche zwei',
+  opt:[['','Technik ist nicht meins',''],['','Zu wenig Zeit dafür',''],['','Passt nicht mehr zu mir',''],['','Online kaum zu finden',''],['','Weiß nicht, wo anfangen','']]}
+];
+const antw={}; let idx=0; let verlauf=[];
+
+function zeige(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+  document.body.classList.toggle('auf-start', id==='start');
+  $('vertrauen').style.display = 'none';
+  $('zurueck').classList.toggle('an', id==='frage'||id==='formular');
+  scrollTo({top:0});
+}
+function frage(i){
+  idx=i; const f=FRAGEN[i];
+  $('fortText').textContent=`Frage ${i+1} von ${FRAGEN.length}`;
+  $('fortBalken').style.width=((i+1)/FRAGEN.length*100)+'%';
+  $('blase').textContent=f.blase; $('frageText').textContent=f.text; $('frageHinweis').textContent=f.hinweis; $('frageHinweis').classList.toggle('pflicht',!!(f.min||f.mark)); if(f.mark) $('frageHinweis').innerHTML=f.hinweis.replace(f.mark,'<span class="marker">'+f.mark+'</span>');
+  const box=$('kacheln'); box.innerHTML='';
+  f.opt.forEach(([ic,t,s])=>{
+    const b=document.createElement('button'); b.type='button'; b.className='kachel';
+    const gew = f.multi ? (antw[f.k]||[]).includes(t) : antw[f.k]===t;
+    if(gew) b.classList.add('gewaehlt');
+    b.innerHTML=`<span class="ic">${ic}</span><span><b>${t}</b>${s?`<small>${s}</small>`:''}</span>${f.multi?'<span class="haken">✓</span>':''}`;
+    b.onclick=()=>waehle(f,t,b);
+    if(f.trenner===box.querySelectorAll('.kachel').length){ const tr=document.createElement('div'); tr.className='trenner'; tr.textContent='oder'; box.appendChild(tr); }
+    box.appendChild(b);
+  });
+  box.classList.toggle('eins',!!(f.detail||f.trenner));
+  if(f.detail && antw[f.k] && (!f.detail.nur||f.detail.nur.includes(antw[f.k]))){ const sel=[...box.children].find(x=>x.classList.contains('gewaehlt'));
+    sel.classList.add('mit-detail'); const d=document.createElement('div'); d.className='eigen-zeile detail-box';
+    d.innerHTML='<label for="detailWort" class="detail-label">'+f.detail.label+'</label><input id="detailWort" placeholder="'+f.detail.ph+'" maxlength="60">';
+    sel.after(d); const inp=d.querySelector('input'); inp.value=antw[f.k+'Detail']||'';
+    inp.oninput=()=>{ antw[f.k+'Detail']=inp.value; pruefeWeiter(f); }; setTimeout(()=>inp.focus(),60); }
+  $('feldZeile').hidden=!f.feld; if(f.feld){ $('feldWort').placeholder=f.feld.ph; $('feldWort').value=antw[f.k]||''; setTimeout(()=>$('feldWort').focus(),60); }
+  $('weiterZeile').hidden=!(f.multi||f.detail||f.feld);
+  const mitEigen=f.eigen && (antw[f.k]||[]).includes(f.eigen);
+  $('eigenZeile').hidden=!mitEigen;
+  $('eigenWort').value=antw[f.k+'Eigen']||'';
+  $('kacheln').classList.toggle('zwei',!!f.zwei);
+  pruefeWeiter(f);
+  zeige('frage');
+}
+function pruefeWeiter(f){
+  if(f.feld){ $('weiter').textContent='Weiter →'; $('weiter').disabled=!(antw[f.k]||'').trim(); return; }
+  if(f.detail){ $('weiter').textContent='Weiter →'; const a=antw[f.k]; $('weiter').disabled=!a||(f.detail.pflicht.includes(a)&&!(antw[f.k+'Detail']||'').trim()); return; }
+  const l=antw[f.k]||[]; const leerEigen=f.eigen && l.includes(f.eigen) && !(antw[f.k+'Eigen']||'').trim();
+  $('weiter').disabled=(!l.length&&!f.leerOk)||leerEigen||(f.min&&l.length<f.min);
+  $('weiter').textContent=(f.min&&l.length<f.min)?`Noch ${f.min-l.length} auswählen`:'Weiter →';
+}
+function anzeige(f,sep=', '){ if(f.feld) return (antw[f.k]||'').trim(); if(f.detail){ const d=(antw[f.k+'Detail']||'').trim(); return antw[f.k]+(d?' · '+d:''); } let a=antw[f.k]; if(f.multi&&(!a||!a.length)) return 'keine'; if(!Array.isArray(a)) return a; if(f.eigen) a=a.map(x=>x===f.eigen?(antw[f.k+'Eigen']||'').trim():x); return a.join(sep); }
+function waehle(f,t,b){
+  if(f.multi){
+    let l=antw[f.k]||[];
+    const nichts='Erst mal nichts davon';
+    if(f.solo && f.solo.includes(t)){ antw[f.k]=[t]; b.classList.add('gewaehlt'); setTimeout(weiter,280); return; }
+    if(f.solo) l=l.filter(x=>!f.solo.includes(x));
+    if(t===nichts) l = l.includes(t)?[]:[t];
+    else { l=l.filter(x=>x!==nichts); l = l.includes(t)? l.filter(x=>x!==t) : [...l,t]; }
+    if(f.max && l.length>f.max) l=l.slice(-f.max);
+    antw[f.k]=l; frage(idx); if(t===f.eigen && l.includes(t)) $('eigenWort').focus(); return;
+  }
+  if(f.detail){ antw[f.k]=t; if(f.detail.nur && !f.detail.nur.includes(t)){ delete antw[f.k+'Detail']; b.classList.add('gewaehlt'); setTimeout(weiter,280); return; } frage(idx); return; }
+  antw[f.k]=t; b.classList.add('gewaehlt');
+  setTimeout(weiter,280);
+}
+function weiter(){
+  verlauf.push(idx);
+  if(idx<FRAGEN.length-1) frage(idx+1);
+  else { schluss(); zeige('formular'); }
+}
+function schluss(){
+  const mitSeite=antw.website==='Ja, habe ich';
+  const ort=(antw.ort||'').toString().trim();
+  const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  $('bkSchrauben').innerHTML='<span>✓</span><div>Deine 3 wichtigsten Stellschrauben für '+(mitSeite?'Google, Website und Instagram':'Google und Instagram')+'</div>';
+  $('bkGoogle').innerHTML='<span>✓</span><div>Was dein Google-Eintrag '+(ort?'in <b class="ort">'+esc(ort)+'</b>':'in deiner Region')+' zeigt und was dort noch fehlt</div>';
+  $('bkWebsite').innerHTML='<span>✓</span><div>'+(mitSeite?'Wie deine Website auf den ersten Blick auf neue Kundinnen wirkt':'Wie viel Potenzial in deiner Region für dich steckt')+'</div>';
+}
+function nachricht(){
+  const z=[`Hallo Simone 🌸`,`ich möchte meinen *Sichtbarkeits-Check*:`,``];
+  FRAGEN.forEach(f=>{ const a=antw[f.k]; z.push(`✦ *${f.kurz}:* ${anzeige(f)}`); });
+  z.push('', `Name: ${$('fName').value.trim()}`);
+  if($('fLink').value.trim()) z.push(`Instagram: ${$('fLink').value.trim()}`);
+  z.push('', 'Ich bin gespannt!');
+  return z.join('\n');
+}
+function istLaptop(){ return matchMedia('(hover: hover) and (pointer: fine)').matches && innerWidth>820; }
+
+/* Ereignisse */
+$('los').onclick=()=>{ verlauf=[]; frage(0); };
+$('weiter').onclick=weiter;
+$('feldWort').oninput=()=>{ antw[FRAGEN[idx].k]=$('feldWort').value; pruefeWeiter(FRAGEN[idx]); };
+$('feldWort').onkeydown=e=>{ if(e.key==='Enter' && !$('weiter').disabled) weiter(); };
+$('eigenWort').oninput=()=>{ antw[FRAGEN[idx].k+'Eigen']=$('eigenWort').value; pruefeWeiter(FRAGEN[idx]); };
+$('markeStart').onclick=()=>zeige('start');
+$('zurueck').onclick=()=>{
+  if($('formular').classList.contains('active')) { frage(FRAGEN.length-1); verlauf.pop(); return; }
+  if(verlauf.length){ frage(verlauf.pop()); } else zeige('start');
+};
+$('fName').oninput=()=>{ $('senden').disabled=!$('fName').value.trim(); };
+$('form').onsubmit=e=>{
+  e.preventDefault(); if(!$('fName').value.trim()) return;
+  const t=encodeURIComponent(nachricht());
+  const wa=`https://wa.me/${NUMMER}?text=${t}`, web=`https://web.whatsapp.com/send?phone=${NUMMER}&text=${t}`;
+  $('dankeName').textContent=$('fName').value.trim();
+  $('nochmal').href=wa; zeige('danke');
+  if(istLaptop()){
+    const box=$('lpQr'); box.innerHTML='';
+    if(window.QRCode) new QRCode(box,{text:wa,width:180,height:180,colorDark:'#1A1A2E',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.L});
+    else box.style.display='none';
+    $('lpWeb').href=web; $('lpHinter').classList.add('auf');
+  } else { location.href=wa; }
+};
+$('nochmal').onclick=e=>{ if(istLaptop()){ e.preventDefault(); $('lpHinter').classList.add('auf'); } };
+$('lpZu').onclick=()=>$('lpHinter').classList.remove('auf');
+$('lpHinter').onclick=e=>{ if(e.target.id==='lpHinter') $('lpHinter').classList.remove('auf'); };
+addEventListener('keydown',e=>{ if(e.key==='Escape') $('lpHinter').classList.remove('auf'); });
+
+
+</script>
+<script>(function(){function f(){var u=document.querySelector('#start .unter'),w=document.querySelector('.zwei-wege');if(!u||!w)return;var r=document.createRange();r.selectNodeContents(u);var b=r.getBoundingClientRect().width;w.style.maxWidth=Math.ceil(b)+'px';}window.addEventListener('load',f);window.addEventListener('resize',f);if(document.fonts)document.fonts.ready.then(f);})();</script>
+</body>
+</html>
