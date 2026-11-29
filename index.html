@@ -403,7 +403,7 @@ function nachricht(){
   FRAGEN.forEach(f=>{ const a=antw[f.k]; z.push(`✦ *${f.kurz}:* ${anzeige(f)}`); });
   z.push('', `Name: ${$('fName').value.trim()}`);
   if($('fLink').value.trim()) z.push(`Instagram: ${$('fLink').value.trim()}`);
-  z.push('', 'Ich bin gespannt, welche 3 Stellschrauben du bei mir findest, und freu mich auf deine Einschätzung 🌸');
+  z.push('', 'Bin gespannt auf meine 3 Stellschrauben! 🌸');
   return z.join('\n');
 }
 function istLaptop(){ return matchMedia('(hover: hover) and (pointer: fine)').matches && innerWidth>820; }
