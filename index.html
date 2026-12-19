@@ -292,7 +292,7 @@ const FRAGEN=[
  {k:'website', kurz:'Website', detail:{label:'Wie lautet deine Website?', ph:'z. B. deine-seite.de', pflicht:['Ja, habe ich'], nur:['Ja, habe ich']}, blase:'Erzähl mal, wo stehst du?',
   text:'Hast du schon eine Website?', hinweis:'',
   trenner:1, opt:[['','Ja, habe ich',''],['','Noch keine Website',''],['','Nur Instagram & Co.','']]},
- {k:'herz', kurz:'Gefunden werden mit', detail:{label:'Deine wichtigste Leistung', ph:'z. B. Wimpernlifting', pflicht:['Beauty & Styling','Medical Beauty','Wellness & Spa','Etwas ganz anderes']}, blase:'Jetzt zu deinem Business.',
+ {k:'herz', kurz:'Gefunden werden mit', detail:{label:'Deine wichtigste Leistung', ph:{'Beauty & Styling':'z. B. Wimpernlifting','Medical Beauty':'z. B. Microneedling','Wellness & Spa':'z. B. Hot-Stone-Massage','Etwas ganz anderes':'z. B. deine Lieblingsbehandlung'}, pflicht:['Beauty & Styling','Medical Beauty','Wellness & Spa','Etwas ganz anderes']}, blase:'Jetzt zu deinem Business.',
   text:'Womit möchtest du gefunden werden?', hinweis:'Wähl deinen Bereich und schreib deine wichtigste Leistung dazu.',
   opt:[['','Beauty & Styling',''],['','Medical Beauty',''],['','Wellness & Spa',''],['','Etwas ganz anderes','Auch das passt!']]},
  {k:'ort', kurz:'Ort', feld:{ph:'z. B. Rottenburg am Neckar'}, blase:'Ganz wichtig für Google.',
@@ -339,7 +339,7 @@ function frage(i){
   box.classList.toggle('eins',!!(f.detail||f.trenner));
   if(f.detail && antw[f.k] && (!f.detail.nur||f.detail.nur.includes(antw[f.k]))){ const sel=[...box.children].find(x=>x.classList.contains('gewaehlt'));
     sel.classList.add('mit-detail'); const d=document.createElement('div'); d.className='eigen-zeile detail-box';
-    d.innerHTML='<label for="detailWort" class="detail-label">'+f.detail.label+'</label><input id="detailWort" placeholder="'+f.detail.ph+'" maxlength="60">';
+    d.innerHTML='<label for="detailWort" class="detail-label">'+f.detail.label+'</label><input id="detailWort" placeholder="'+(typeof f.detail.ph==='object'?(f.detail.ph[antw[f.k]]||''):f.detail.ph)+'" maxlength="60">';
     sel.after(d); const inp=d.querySelector('input'); inp.value=antw[f.k+'Detail']||'';
     inp.oninput=()=>{ antw[f.k+'Detail']=inp.value; pruefeWeiter(f); }; setTimeout(()=>inp.focus(),60); }
   $('feldZeile').hidden=!f.feld; if(f.feld){ $('feldWort').placeholder=f.feld.ph; $('feldWort').value=antw[f.k]||''; setTimeout(()=>$('feldWort').focus(),60); }
