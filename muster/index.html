@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sichtbarkeits-Check · Simone Katz Webdesign</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E">
+<link href="schriften.css" rel="stylesheet">
+<script src="qrcode.min.js"></script>
+<style>
+/* Neue Optik 9.12.2026: Variante C „Pinker Rahmen“ (Vorbild Masterclass-Prinzipien) */
+:root{--pink:#FF0080;--dark:#1A1A2E;--lime:#C6FF3D;--rosa:#FFF0F7;--rosa2:#FFE3F1;--leise:#5a5a6e;--r:16px;--schatten:0 8px 24px rgba(26,26,46,.09)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--pink)}
+body{font-family:'DM Sans',system-ui,sans-serif;color:var(--dark);background:var(--pink);padding:8px;min-height:100vh}
+.rahmen{background:#fff;border-radius:26px;overflow:hidden;min-height:calc(100vh - 16px);display:flex;flex-direction:column;max-width:760px;margin:0 auto}
+main{flex:1}
+h1,h2,h3{font-family:'Anton',Impact,sans-serif;font-weight:400;text-transform:uppercase;line-height:1.04;letter-spacing:.01em;text-wrap:balance}
+p{text-wrap:pretty}
+button{font-family:inherit}
+.pk{color:var(--pink)}
+
+/* Kopf */
+.kopf{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 8px}
+body.auf-start .kopf{justify-content:center}
+body.auf-start .zurueck{display:none}
+.marke{display:flex;flex-direction:column;align-items:flex-end;line-height:1;background:none;border:0;color:inherit;cursor:pointer}
+body.auf-start .marke{align-items:center}
+.marke-n{font-size:17px;font-weight:800}
+.marke-z{margin-top:4px;font-size:9px;font-weight:700;letter-spacing:.34em;text-transform:uppercase;color:var(--pink)}
+.zurueck{background:none;border:0;color:inherit;font-weight:700;font-size:14px;cursor:pointer;padding:6px 2px;visibility:hidden}
+.zurueck.an{visibility:visible}
+
+.screen{display:none;padding:8px 20px 32px}
+.screen.active{display:block;animation:rein .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes rein{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.wrap{max-width:560px;margin:0 auto}
+
+/* Pinkes Etikett */
+.pille{display:inline-block;background:var(--pink);color:#fff;font-weight:800;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;padding:8px 14px;border-radius:99px}
+
+/* Start */
+#start{text-align:center;background:linear-gradient(#fff 0,#fff 58%,var(--rosa) 58%)}
+body.auf-start main{background:var(--rosa)}
+#start h1{font-size:clamp(40px,11.4vw,64px);margin:14px 0 12px}
+#start h1 .hl{color:var(--pink)}
+.foto-start{width:118px;height:118px;border-radius:50%;object-fit:cover;border:4px solid var(--pink);box-shadow:0 0 0 6px var(--rosa2);margin:10px auto 16px;display:block}
+.unter{font-size:19px;font-weight:700;margin-bottom:18px}
+.karten{display:grid;gap:10px;margin:0 0 20px;text-align:left}
+.karte{background:#fff;border-radius:var(--r);box-shadow:var(--schatten);border-top:4px solid var(--pink);padding:14px 16px;display:flex;gap:12px;align-items:center;font-weight:700;font-size:15.5px}
+.ck{flex:none;width:26px;height:26px;border-radius:50%;background:var(--pink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px}
+.klein{font-size:13px;color:var(--leise);margin-top:10px}
+@media(min-width:700px){#start{padding-top:10px} .foto-start{width:130px;height:130px}}
+
+/* Knöpfe */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-weight:800;font-size:17px;padding:17px 30px;border-radius:99px;background:var(--lime);color:var(--dark);border:0;box-shadow:0 10px 24px rgba(26,26,46,.18);cursor:pointer;text-decoration:none;transition:transform .12s}
+#start .btn,#senden{width:100%}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(2px)}
+.btn[disabled]{opacity:.45;cursor:default;transform:none;box-shadow:none}
+
+/* Fortschritt */
+.fort{display:flex;align-items:center;gap:12px;margin:0 0 18px;flex-wrap:wrap}
+.balken{flex:1 1 100%;height:8px;border-radius:99px;background:var(--rosa2);overflow:hidden}
+.balken i{display:block;height:100%;background:var(--pink);border-radius:99px;transition:width .4s ease}
+
+/* Sprechblase */
+.blase-zeile{display:flex;align-items:flex-end;gap:10px;margin-bottom:14px}
+.blase-zeile img{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none;border:2.5px solid var(--pink)}
+.blase{background:var(--rosa);border-radius:16px 16px 16px 4px;padding:9px 13px;font-size:15px;line-height:1.4}
+.frage{font-size:clamp(30px,8.4vw,42px);margin-bottom:8px}
+.hinweis{color:var(--leise);font-size:15px;margin-bottom:16px}
+.hinweis.pflicht{color:var(--dark);font-weight:700;font-size:16px}
+.hinweis .marker{color:var(--pink);font-weight:800}
+
+/* Antwort-Karten */
+.kacheln{display:grid;grid-template-columns:1fr;gap:10px;counter-reset:k}
+.kachel{display:flex;gap:14px;align-items:center;text-align:left;background:#fff;color:var(--dark);border:2px solid transparent;border-radius:var(--r);padding:15px 16px;cursor:pointer;transition:transform .12s,background .15s,border-color .15s;box-shadow:0 6px 20px rgba(26,26,46,.08);font-size:16px}
+.kachel::before{counter-increment:k;content:counter(k);font-family:'Anton',Impact,sans-serif;font-size:26px;line-height:1;color:var(--pink);width:22px;text-align:center;flex:none}
+.kachel:hover{transform:translateY(-2px)}
+.kachel .ic{display:none}
+.kachel b{display:block;font-size:16px}
+.kachel small{display:block;font-size:13.5px;line-height:1.4;color:var(--leise);font-weight:500;margin-top:2px}
+.kachel.gewaehlt{border-color:var(--pink);background:var(--rosa)}
+.kachel .haken{margin-left:auto;width:24px;height:24px;flex:none;border-radius:7px;border:2px solid #e3cfd9;color:transparent;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900}
+.kachel.gewaehlt .haken{background:var(--pink);border-color:var(--pink);color:#fff}
+.weiter-zeile{margin-top:18px;text-align:right}
+.trenner{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--leise);margin:4px 0}
+.trenner::before,.trenner::after{content:"";flex:1;height:1.5px;background:var(--rosa2)}
+.kachel.mit-detail{border-bottom-left-radius:0;border-bottom-right-radius:0;transform:none}
+.detail-box{margin-top:-10px;background:var(--rosa);border:2px solid var(--pink);border-top:1.5px dashed rgba(255,0,128,.4);border-radius:0 0 var(--r) var(--r);padding:12px 16px 16px}
+.detail-label{display:block;font-weight:800;font-size:14px;margin-bottom:6px}
+.eigen-zeile{margin-top:12px}
+.eigen-zeile input,.feld input,.feld textarea{width:100%;font:inherit;font-size:16px;padding:14px 16px;border:1.5px solid #ecd3df;border-radius:var(--r);background:#fff;color:var(--dark)}
+.eigen-zeile input:focus,.feld input:focus,.feld textarea:focus{outline:3px solid var(--pink);outline-offset:1px}
+#kacheln.zwei{grid-template-columns:1fr 1fr}
+
+/* Vertrauen (derzeit ausgeblendet) */
+.vertrauen{max-width:560px;margin:24px auto 0;padding:18px;border-radius:var(--r);background:#fff;box-shadow:var(--schatten);border-top:4px solid var(--pink)}
+.v-kopf{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;margin-bottom:8px}
+.v-kopf svg{width:20px;height:20px}
+.sterne{color:#FBBC05;letter-spacing:2px}
+.zitat{font-size:15px;line-height:1.5;font-style:italic}
+.zitat-wer{font-size:13px;margin-top:6px;color:var(--leise)}
+.v-link{font-size:13px;font-weight:700;color:var(--pink)}
+
+/* Formular */
+.bekommst{background:#fff;border-radius:var(--r);box-shadow:var(--schatten);border-top:4px solid var(--pink);padding:16px 16px 10px;margin:4px 0 24px;text-align:left}
+.bekommst>b{display:inline-block;background:var(--pink);color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:7px 12px;border-radius:99px;margin-bottom:12px}
+.bk{display:flex;gap:10px;align-items:center;margin:0 0 9px;font-size:15px;line-height:1.35;font-weight:600}
+.bk span{flex:none;width:24px;height:24px;border-radius:50%;background:var(--pink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px}
+.feld{margin-bottom:14px}
+.feld label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.feld label small{font-weight:400;color:var(--leise)}
+.datenschutz{font-size:13px;color:var(--leise);margin-top:12px;line-height:1.5;text-align:center}
+
+/* Danke */
+#danke{text-align:center;padding-top:20px}
+#danke h2{font-size:clamp(34px,9vw,52px);margin:6px 0 14px}
+.lead{font-size:17px;line-height:1.55;max-width:520px;margin:0 auto 18px}
+.danke-text{background:var(--rosa);border-radius:var(--r);padding:16px 18px;font-size:16px}
+
+/* Fusszeile */
+.fuss{background:var(--dark);color:#fff;text-align:center;font-size:12px;padding:16px;margin-top:auto}
+.fuss b{color:var(--pink)}
+
+/* QR-Fenster am Laptop */
+.lp-hinter{position:fixed;inset:0;z-index:60;background:rgba(26,26,46,.78);display:none;align-items:center;justify-content:center;padding:18px}
+.lp-hinter.auf{display:flex}
+.lp{position:relative;background:#fff;color:var(--dark);border-radius:20px;border-top:6px solid var(--pink);padding:28px 26px 24px;max-width:370px;width:100%;text-align:center}
+.lp h3{font-size:30px;margin-bottom:8px}
+.lp p{font-size:14px;line-height:1.5;margin-bottom:14px}
+.lp .qr{display:inline-block;padding:10px;border:2px solid var(--rosa2);border-radius:12px;margin-bottom:14px}
+.lp .qr img,.lp .qr canvas{display:block;width:180px;height:180px}
+.lp .oder{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--leise);margin-bottom:10px}
+.lp .zu{position:absolute;top:8px;right:12px;background:none;border:0;font-size:26px;cursor:pointer;color:var(--dark)}
+.lp .btn{font-size:15px;padding:12px 22px}
+
+
+/* 9.12. Knopf immer an derselben Stelle unten (Simones Idee) */
+.kopf{height:64px}
+main{display:flex;flex-direction:column;min-height:calc(100vh - 16px - 64px);min-height:calc(100svh - 16px - 64px)}
+.screen.active{display:flex;flex-direction:column;flex:1}
+.wrap{flex:1;display:flex;flex-direction:column;width:100%}
+.unten{margin-top:auto;position:sticky;bottom:0;padding:20px 0 26px;background:linear-gradient(rgba(255,255,255,0),#fff 28%);text-align:center;z-index:5}
+body.auf-start .unten{background:linear-gradient(rgba(255,240,247,0),var(--rosa) 28%)}
+.unten .btn{width:100%}
+.unten .klein,.unten .datenschutz{margin-top:10px}
+.weiter-zeile{margin-top:auto;text-align:center}
+.weiter-zeile[hidden]{display:none}
+#start{background:linear-gradient(#fff 0,#fff 56%,var(--rosa) 56%)}
+#start .wrap{justify-content:space-between;align-items:center}
+#start .wrap>*{margin-top:0;margin-bottom:0}
+#start .karten,#start .unten{width:100%}
+#start .pille{margin-top:6px}
+/* Knopf kraeftiger, wie bei Julia */
+.btn{font-family:'Anton',Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.04em;font-size:19px;padding:18px 24px;border-radius:14px;box-shadow:0 5px 0 #93C21E,0 12px 26px rgba(26,26,46,.18)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #93C21E}
+.btn[disabled]{box-shadow:0 5px 0 #d9ecb0}
+/* Pinke Etiketten groesser und praesenter, wie bei Julia */
+.pille{font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:16px;letter-spacing:.08em;padding:11px 22px;box-shadow:0 8px 20px rgba(255,0,128,.25)}
+.bekommst>b{font-family:'Anton',Impact,sans-serif;font-weight:400;font-size:15px;letter-spacing:.08em;padding:9px 18px}
+.pille-rand{display:inline-block;border:2px solid var(--pink);color:var(--pink);font-weight:800;font-size:14px;padding:8px 16px;border-radius:99px;margin-bottom:14px;background:#fff}
+.fuss{margin-top:0}
+/* Rahmen duenn und elegant wie bei Julia (9.12.) */
+html,body{background:#fff}
+body{padding:10px}
+.rahmen{border:5px solid var(--pink);border-radius:24px;min-height:calc(100vh - 20px)}
+main{min-height:calc(100vh - 26px - 64px);min-height:calc(100svh - 26px - 64px)}
+.karte,.bekommst{border-top-width:5px}
+/* Abschluss-Seite mit mehr Luft (9.12.) */
+#formular .blase-zeile{margin-bottom:22px}
+#formular .frage{margin-bottom:12px}
+#formular .hinweis{margin-bottom:26px}
+#formular .bekommst{padding:22px 20px 14px;margin:0 0 34px}
+#formular .bekommst>b{margin-bottom:18px}
+#formular .bk{margin:0 0 16px;font-size:15.5px;line-height:1.4;gap:12px}
+#formular .feld{margin-bottom:22px}
+#formular .feld label{margin-bottom:8px}
+#formular .unten{margin-top:18px}
+/* Sticky-Knopf braucht overflow:clip statt hidden; Knopftext einzeilig */
+.rahmen{overflow:clip}
+.btn{font-size:18px;letter-spacing:.03em;padding:18px 16px}
+.btn{text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Selbst-Check 23.12.2026 */
+.schau{display:flex;width:100%;margin:0 0 18px;background:#fff;color:var(--pink);border:2.5px solid var(--pink);border-radius:14px;padding:14px 16px;font-weight:800;font-size:16px;text-align:center;text-decoration:none;justify-content:center;cursor:pointer}
+.schau[hidden]{display:none}
+.schau:not([hidden]){margin-bottom:8px}
+.rueckweg{margin:0 0 18px;font-size:15px;line-height:1.4;text-align:center}
+.rueckweg b{color:var(--pink)}
+.gut{background:var(--rosa);border-radius:var(--r);padding:14px 16px;margin:0 0 18px;font-size:15.5px;line-height:1.45}
+.gut b{color:var(--pink)}
+.schraube{background:#fff;border-radius:var(--r);box-shadow:var(--schatten);border-top:5px solid var(--pink);padding:18px 16px;margin:0 0 16px;display:flex;gap:14px}
+.schraube .nr{font-family:'Anton',Impact,sans-serif;font-size:40px;line-height:1;color:var(--pink);flex:none;width:26px}
+.schraube .weh{font-size:14.5px;line-height:1.4;color:var(--leise);margin-bottom:6px}
+.schraube h3{font-family:'DM Sans',system-ui,sans-serif;font-weight:800;text-transform:none;font-size:18px;line-height:1.25;margin-bottom:6px;letter-spacing:0}
+.schraube .so{font-size:15.5px;line-height:1.45}
+.weiterweg{background:var(--rosa);border-radius:var(--r);padding:22px 16px;margin:14px 0 0;text-align:center}
+.weiterweg h2{font-size:clamp(28px,7.6vw,38px);margin-bottom:10px}
+.weiterweg p{font-size:16px;line-height:1.5;margin-bottom:16px}
+.weiterweg .btn{width:100%;margin-bottom:6px}
+.weiterweg .btn{margin-bottom:16px}
+.weiterweg .drauf{font-weight:700;margin:6px 0 0}
+.eigen-zeile.detail-box{margin-top:-12px}
+.kacheln.viele{gap:8px}
+.kacheln.viele .kachel{padding:9px 14px}
+.kacheln.viele .kachel b{font-size:15.5px}
+.neu{background:none;border:0;color:var(--leise);font-weight:700;font-size:14px;text-decoration:underline;cursor:pointer;margin:18px auto 0;display:block;padding:8px}
+/* Einstieg Fassung 5, passt samt Fußzeile auf einen Blick */
+body.auf-start main{background:var(--rosa);min-height:calc(100svh - 30px - 64px - 48px)}
+.fuss{display:flex;flex-direction:column;align-items:center;line-height:1;padding:10px 14px 9px}
+.fuss .marke-n{font-size:15px;color:#fff}
+.fuss .marke-z{margin-top:4px;font-size:8.5px;color:var(--pink)}
+#start{background:#fff;padding:0}
+#start .oben{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:14px;padding:4px 16px 18px}
+#start h1{font-size:clamp(38px,13.6vw,72px);margin:0}
+#start .foto-start{width:clamp(120px,23svh,200px);height:clamp(120px,23svh,200px);margin:0;box-shadow:none;border-width:5px}
+#start .unter{font-size:clamp(18px,5.6vw,24px);line-height:1.3;margin:0;text-wrap:balance}
+#start .zone{background:var(--rosa);border-radius:24px 24px 0 0;padding:22px 20px 0;position:sticky;bottom:0;z-index:5}
+#start .zone>*{max-width:420px;margin-left:auto;margin-right:auto}
+.punkte{list-style:none;padding:0;display:grid;gap:12px;width:max-content;max-width:100%}
+.punkte li{display:flex;gap:11px;align-items:center;text-align:left;font-weight:700;font-size:clamp(15px,4.5vw,18px);line-height:1.3}
+#start .unten{padding:20px 0 20px;position:static;background:none}
+#start .btn{padding-left:10px;padding-right:10px;font-size:clamp(17px,5vw,20px)}
+.eckdaten{color:var(--dark);font-weight:700;font-size:clamp(14px,4vw,16px);margin-top:16px}
+@media(max-width:340px){#start .zone{padding-left:14px;padding-right:14px} .punkte li{font-size:13.5px;gap:8px} .punkte .ck{width:24px;height:24px}}
+@media(max-height:700px),(min-width:600px) and (max-height:860px){body.auf-start .kopf{height:54px;padding:10px 20px 4px} body.auf-start main{min-height:calc(100svh - 30px - 54px - 48px)} #start .oben{gap:8px;padding:0 16px 10px} #start h1{font-size:clamp(38px,min(13.6vw,8.2svh),64px)} #start .foto-start{width:clamp(92px,16.5svh,130px);height:clamp(92px,16.5svh,130px)} #start .zone{padding-top:16px} .punkte{gap:9px} #start .unten{padding:16px 0 14px} #start .btn{padding-top:15px;padding-bottom:15px} .eckdaten{margin-top:13px}}
+@media(min-width:600px){#start .unter{font-size:21px} .punkte li{font-size:16.5px} #start .btn{font-size:18px}}
+/* Fassung 7: Optik 3, alle Markenfarben */
+.kachel::before,.schraube .nr{width:30px;height:30px;border-radius:50%;background:var(--pink);color:#fff;font-size:17px;line-height:30px;text-align:center;flex:none}
+#frage .kacheln,#ergListe{background:var(--rosa);border-radius:24px;padding:14px;margin-left:-14px;margin-right:-14px}#frage .kacheln:empty{display:none}#ergListe{margin-bottom:22px}
+.kachel,.schraube{box-shadow:none;border:2px solid transparent}.schraube{margin:0 0 10px}.schraube:last-child{margin:0}
+.kachel.gewaehlt{background:#fff;border-color:var(--dark)}.kachel.gewaehlt .haken{background:var(--lime);border-color:var(--dark);color:var(--dark)}
+.gut{background:var(--lime);font-weight:600}.gut b{color:var(--dark)}
+.schraube .idee{position:relative;padding-left:24px;margin:7px 0}.schraube .idee::before{content:'✓';position:absolute;left:0;color:var(--pink);font-weight:800}
+#frage .detail-box{border-color:var(--dark)}
+.schraube .weh{color:var(--pink);font-weight:700}
+.schraube .warum{font-size:15px;line-height:1.45;margin-top:10px}
+/* Fassung 10: dünner Lime-Rand */
+#start .foto-start{border:2.5px solid var(--lime)}.blase-zeile img{border:1.5px solid var(--lime)}
+/* Fassung 11: Link in der Fußzeile */
+.fuss .recht{display:block;margin-top:6px;padding:6px 10px;font-size:13px;color:inherit;text-decoration:underline;text-underline-offset:3px}
+/* Fußzeile ist 29px höher, Startseite soll trotzdem ohne Scrollen passen */
+body.auf-start main{min-height:calc(100svh - 30px - 64px - 77px)} @media(max-height:700px),(min-width:600px) and (max-height:860px){body.auf-start main{min-height:calc(100svh - 30px - 54px - 77px)}} @media(max-width:340px){.fuss .recht{margin-top:2px;padding:4px 8px}}
+.warum.mach{font-weight:700;color:var(--dunkel,#1A1A2E)}
+@media(pointer:coarse){body.tippt #weiterZeile{position:static;margin-top:0;padding:16px 0 90px;background:none}}
+.selbst{margin:26px 0 4px;text-align:center}.selbst>p:first-child{font-weight:700;font-size:18px;line-height:1.35;margin-bottom:12px}
+#fundLaden{margin:auto;text-align:center;padding:40px 0}#fundLaden[hidden],#fundDa[hidden]{display:none}#fundLaden img{width:110px;height:110px;border-radius:50%;object-fit:cover;border:4px solid #C6FF3D}
+#fundText{font-weight:700;font-size:20px;line-height:1.35;margin:22px 0 18px;min-height:54px}.punktlauf i{display:inline-block;width:13px;height:13px;margin:0 5px;border-radius:50%;background:var(--pink);animation:hops 1s infinite}.punktlauf i:nth-child(2){animation-delay:.15s}.punktlauf i:nth-child(3){animation-delay:.3s}@keyframes hops{0%,60%,100%{transform:none}30%{transform:translateY(-12px)}}
+#fundDa{display:flex;flex-direction:column;flex:1}.fundkarte{background:var(--rosa);border-radius:22px;padding:20px 18px;margin-top:18px}.fundkarte>b{font-size:20px}.fundkarte ul{list-style:none;margin:14px 0 0;padding:0}.fundkarte li{display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:13px 14px;margin-top:9px;font-weight:600;line-height:1.35;animation:rein .5s both}.fundkarte li i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;color:#1A1A2E;background:#C6FF3D}.fundkarte li.nein i{background:var(--pink);color:#fff}.musterhinweis{font-size:13px;opacity:.65;margin:12px 0 0;text-align:center}
+</style>
+</head>
+<body class="auf-start">
+
+
+<div class="lp-hinter" id="lpHinter">
+  <div class="lp" role="dialog" aria-label="Weiter am Handy">
+    <button class="zu" id="lpZu" aria-label="Schließen">×</button>
+    <h3>Weiter am Handy</h3>
+    <p>Scanne den Code mit deiner Handykamera. WhatsApp öffnet sich mit deiner fertigen Nachricht.</p>
+    <div class="qr" id="lpQr"></div>
+    <p class="oder">oder am Laptop</p>
+    <a class="btn" id="lpWeb" href="#" target="_blank" rel="noopener">Per WhatsApp Web</a>
+  </div>
+</div>
+
+<div class="rahmen">
+<header class="kopf">
+  <button class="zurueck" id="zurueck" aria-label="Eine Frage zurück">← Zurück</button>
+  <button class="marke" id="markeStart" aria-label="Zum Anfang"><span class="marke-n">Simone Katz🌸</span><span class="marke-z">Webdesign</span></button>
+</header>
+
+<main>
+  <!-- START -->
+  <section class="screen active" id="start">
+    <div class="oben">
+      <h1>Sichtbarkeits-<br><span class="hl">Check</span></h1>
+      <img class="foto-start" src="simone.jpg" alt="Simone Katz mit limegrüner Brille">
+      <p class="unter">Finden dich deine <span class="pk">Wunschkundinnen</span>?</p>
+    </div>
+    <div class="zone">
+      <ul class="punkte">
+        <li><span class="ck" aria-hidden="true">✓</span>Wie sichtbar bist du?</li>
+        <li><span class="ck" aria-hidden="true">✓</span>Deine 3 Stellschrauben, sofort</li>
+      </ul>
+      <div class="unten"><button class="btn" id="los">Zeig mir, wo ich stehe →</button>
+      <p class="eckdaten">Muster · Beispieldaten</p></div>
+    </div>
+  </section>
+
+  <!-- FRAGEN werden per Skript gebaut -->
+  <section class="screen" id="frage">
+    <div class="wrap">
+      <div class="fort"><span class="pille" id="fortText">Frage 1 von 6</span><div class="balken"><i id="fortBalken" style="width:16%"></i></div></div>
+      <div class="blase-zeile"><img src="simone.jpg" alt=""><div class="blase" id="blase"></div></div>
+      <h2 class="frage" id="frageText"></h2>
+      <p class="hinweis" id="frageHinweis"></p>
+      <a class="schau" id="schau" href="#" hidden></a>
+      <p class="rueckweg" id="rueckweg" hidden>Danach einfach mit <b>←</b> zurück, dann geht es genau hier weiter.</p>
+      <div class="kacheln" id="kacheln"></div>
+      <div class="eigen-zeile" id="eigenZeile" hidden><input id="eigenWort" placeholder="z. B. verspielt, klar, mystisch" maxlength="40"></div>
+      <div class="eigen-zeile" id="feldZeile" hidden><input id="nameWort" maxlength="60" autocomplete="off" enterkeyhint="next" placeholder="z. B. Studio Lavendel" style="margin-bottom:12px"><input id="feldWort" maxlength="60" autocomplete="off" enterkeyhint="next"></div>
+      <div class="weiter-zeile unten" id="weiterZeile" hidden><button class="btn" id="weiter" disabled>Weiter →</button></div>
+    </div>
+  </section>
+
+  <section class="screen" id="fund">
+    <div class="wrap">
+      <div id="fundLaden"><img src="simone.jpg" alt=""><p id="fundText"></p><div class="punktlauf"><i></i><i></i><i></i></div></div>
+      <div id="fundDa" hidden>
+        <div class="blase-zeile"><img src="simone.jpg" alt=""><div class="blase">Gefunden!</div></div>
+        <h2 class="frage">Das sieht deine <span class="pk">Wunschkundin</span></h2>
+        <div class="fundkarte"><b id="fundName"></b><ul id="fundListe"></ul></div>
+        <p class="musterhinweis">Muster: Diese Angaben sind erfunden.</p>
+        <div class="unten"><button class="btn" id="fundWeiter">Weiter →</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ERGEBNIS, sofort und ohne Simone -->
+  <section class="screen" id="ergebnis">
+    <div class="wrap">
+      <div class="blase-zeile"><img src="simone.jpg" alt=""><div class="blase">Hier ist dein Ergebnis!</div></div>
+      <h2 class="frage">Deine <span class="pk">3 Stellschrauben</span></h2>
+      <p class="hinweis" id="ergFuer"></p>
+      <div class="gut" id="ergGut"></div>
+      <div id="ergListe"></div>
+      <p class="hinweis" id="ergWie"></p>
+      <div class="selbst"><p>Schau mal, wen deine Wunschkundin gerade findet.</p><a class="schau" id="ergGoogle" href="#"></a><p class="rueckweg">Danach einfach mit <b>←</b> zurück, dein Ergebnis bleibt da.</p></div>
+      <div class="weiterweg">
+        <h2 id="wegTitel"></h2>
+        <p id="wegText"></p>
+        <div id="wege"></div>
+        <p class="drauf">Tipp einfach drauf, dann schick ich dir alle Infos dazu.</p>
+        <p class="datenschutz">Deine WhatsApp-Nachricht ist schon vorbereitet, du musst sie nur noch abschicken😊</p>
+      </div>
+      <button class="neu" id="neu" type="button">Check neu starten</button>
+    </div>
+  </section>
+
+  <!-- VERTRAUEN unter Start und Fragen -->
+  <aside class="vertrauen" id="vertrauen" style="display:none">
+    <div class="v-kopf">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.8-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.4 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
+      <span class="sterne">★★★★★</span> 5,0 bei Google
+    </div>
+    <p class="zitat">„Man merkt einfach, dass sie sich richtig in ein Projekt reinfuchst, mitdenkt und nicht einfach nur etwas ‚abarbeitet‘.“</p>
+    <p class="zitat-wer">Maria Mosca · Inhaberin Mary Beauty</p>
+    <a class="v-link" href="https://g.page/r/CYLOB34p_1O_ECE" target="_blank" rel="noopener">Alle Bewertungen auf Google ansehen →</a>
+  </aside>
+</main>
+<footer class="fuss"><span class="marke-n">Simone Katz🌸</span><span class="marke-z">Webdesign</span><a class="recht" href="impressum.html">Impressum &amp; Datenschutz</a></footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const NUMMER='491726013500';
+
+/* ===== Die 6 Fragen ===== */
+const NICHTS='Nichts davon', KEIN='Ich habe noch keins', WN='Weiß ich gerade nicht', OBEN='Ja, ganz oben', KEINI='Kein Instagram', JA='Ja, habe ich', NEUE='Ja, aber ich brauche eine neue';
+const google=()=>'https://www.google.com/search?q='+encodeURIComponent(leistung()+' '+ort());
+const gross=t=>{ t=(t||'').trim(); return t.charAt(0).toUpperCase()+t.slice(1); };
+const leistung=()=>gross(antw.herzDetail), ort=()=>gross(antw.ort), willNeu=()=>antw.website===NEUE, mitSeite=()=>antw.website===JA||willNeu();
+const ALLE=[
+ {k:'website', blase:'Erzähl mal, wo stehst du?',
+  text:'Hast du schon eine Website?', hinweis:'', trenner:2, opt:[['',JA,''],['',NEUE,''],['','Noch keine Website','']]},
+ {k:'herz', detail:{label:'Deine wichtigste Leistung', ph:{'Beauty & Styling':'z. B. Wimpernlifting','Medical Beauty':'z. B. Microneedling','Wellness & Spa':'z. B. Hot-Stone-Massage','Etwas ganz anderes':'z. B. deine Lieblingsbehandlung'}, pflicht:['Beauty & Styling','Medical Beauty','Wellness & Spa','Etwas ganz anderes']}, blase:'Jetzt zu deinem Business.',
+  text:'Womit möchtest du gefunden werden?', hinweis:'Wähl deinen Bereich und schreib deine wichtigste Leistung dazu.',
+  opt:[['','Beauty & Styling',''],['','Medical Beauty',''],['','Wellness & Spa',''],['','Etwas ganz anderes','Auch das passt!']]},
+ {k:'ort', feld:{ph:'z. B. Rottenburg am Neckar'}, blase:'Jetzt bin ich dran!', text:'Wie heißt dein Business?', hinweis:'Mit Name und Ort schaue ich gleich bei Google nach dir.', opt:[]},
+ {k:'blick', multi:true, blase:'Zum Schluss dein erster Eindruck.', nurMit:true, solo:[NICHTS],
+  text:'Was sieht man sofort auf deiner Website?', hinweis:'Tipp alles an, was ganz oben steht. Aus dem Kopf reicht.', mark:'alles',
+  opt:[['','Mich selbst',''],['','Was ich mache',''],['','Meinen Ort',''],['','Einen Termin-Knopf',''],['',NICHTS,'']]},
+ {k:'blick', multi:true, blase:'Zum Schluss dein erster Eindruck.', nurMit:false, solo:[NICHTS,KEINI],
+  text:'Was zeigt dein Instagram?', hinweis:'Tipp alles an, was in deinem Profil zu sehen ist. Aus dem Kopf reicht.', mark:'alles',
+  opt:[['','Mich selbst','Auf dem Profilbild'],['','Was ich mache',''],['','Meinen Ort',''],['','Einen Buchungslink','Oder deine Telefonnummer'],['','Neue Posts','Aus den letzten zwei Wochen'],['',NICHTS,''],['',KEINI,'']]}
+];
+const wert=x=>typeof x==='function'?x():x;
+let FRAGEN=[];
+function waehleFragen(){ FRAGEN=ALLE.filter(f=>f.nurMit===undefined||f.nurMit===mitSeite()); }
+const antw={}; let idx=0; let verlauf=[]; waehleFragen();
+function merke(wo){ try{ localStorage.setItem('checkmuster',JSON.stringify({antw,idx,verlauf,wo,zeit:Date.now()})); }catch(e){} }
+
+function zeige(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+  document.body.classList.toggle('auf-start', id==='start');
+  $('vertrauen').style.display = 'none';
+  $('zurueck').classList.toggle('an', id==='frage'||id==='ergebnis'||id==='fund');
+  scrollTo({top:0});
+}
+function frage(i){
+  waehleFragen(); idx=i; const f=FRAGEN[i]; const hin=wert(f.hinweis), opt=wert(f.opt);
+  const s=f.schau&&f.schau(); $('schau').hidden=!s; $('rueckweg').hidden=!s; if(s){ $('schau').textContent=s[0]; $('schau').href=s[1]; }
+  $('fortText').textContent=`Frage ${i+1} von ${FRAGEN.length}`;
+  $('fortBalken').style.width=((i+1)/FRAGEN.length*100)+'%';
+  $('blase').textContent=f.blase; $('frageText').textContent=f.text; $('frageHinweis').textContent=hin; $('frageHinweis').classList.toggle('pflicht',!!(f.min||f.mark)); if(f.mark) $('frageHinweis').innerHTML=hin.replace(f.mark,'<span class="marker">'+f.mark+'</span>');
+  const box=$('kacheln'); box.innerHTML='';
+  opt.forEach(([ic,t,s])=>{
+    const b=document.createElement('button'); b.type='button'; b.className='kachel';
+    const gew = f.multi ? (antw[f.k]||[]).includes(t) : antw[f.k]===t;
+    if(gew) b.classList.add('gewaehlt');
+    b.innerHTML=`<span class="ic">${ic}</span><span><b>${t}</b>${s?`<small>${s}</small>`:''}</span>${f.multi?'<span class="haken">✓</span>':''}`;
+    b.onclick=()=>waehle(f,t,b);
+    if(f.trenner===box.querySelectorAll('.kachel').length){ const tr=document.createElement('div'); tr.className='trenner'; tr.textContent='oder'; box.appendChild(tr); }
+    box.appendChild(b);
+  });
+  box.classList.toggle('viele',opt.length>5); box.classList.toggle('eins',!!(f.detail||f.trenner));
+  if(f.detail && antw[f.k] && (!f.detail.nur||f.detail.nur.includes(antw[f.k]))){ const sel=[...box.children].find(x=>x.classList.contains('gewaehlt'));
+    sel.classList.add('mit-detail'); const d=document.createElement('div'); d.className='eigen-zeile detail-box';
+    d.innerHTML='<label for="detailWort" class="detail-label">'+f.detail.label+'</label><input id="detailWort" autocomplete="off" enterkeyhint="next" placeholder="'+(typeof f.detail.ph==='object'?(f.detail.ph[antw[f.k]]||''):f.detail.ph)+'" maxlength="60">';
+    sel.after(d); const inp=d.querySelector('input'); inp.value=antw[f.k+'Detail']||'';
+    inp.oninput=()=>{ antw[f.k+'Detail']=inp.value; pruefeWeiter(f); }; inp.onkeydown=e=>{ if(e.key==='Enter' && !$('weiter').disabled) weiter(); }; setTimeout(()=>inp.focus(),60); }
+  $('feldZeile').hidden=!f.feld; if(f.feld){ $('feldWort').placeholder=f.feld.ph; $('feldWort').value=antw[f.k]||''; $('nameWort').value=antw.name||''; setTimeout(()=>$('nameWort').focus(),60); }
+  $('weiterZeile').hidden=!(f.multi||f.detail||f.feld);
+  const mitEigen=f.eigen && (antw[f.k]||[]).includes(f.eigen);
+  $('eigenZeile').hidden=!mitEigen;
+  $('eigenWort').value=antw[f.k+'Eigen']||'';
+  $('kacheln').classList.toggle('zwei',!!f.zwei);
+  pruefeWeiter(f); merke('frage');
+  if(!$('frage').classList.contains('active')||frage.zuletzt!==i) zeige('frage');
+  frage.zuletzt=i;
+}
+function pruefeWeiter(f){
+  if(f.feld){ $('weiter').textContent='Weiter →'; $('weiter').disabled=!(antw[f.k]||'').trim()||!(antw.name||'').trim(); return; }
+  if(f.detail){ $('weiter').textContent='Weiter →'; const a=antw[f.k]; $('weiter').disabled=!a||(f.detail.pflicht.includes(a)&&!(antw[f.k+'Detail']||'').trim()); return; }
+  const l=antw[f.k]||[]; const leerEigen=f.eigen && l.includes(f.eigen) && !(antw[f.k+'Eigen']||'').trim();
+  $('weiter').disabled=(!l.length&&!f.leerOk)||leerEigen||(f.min&&l.length<f.min);
+  $('weiter').textContent=(f.min&&l.length<f.min)?`Noch ${f.min-l.length} auswählen`:'Weiter →';
+}
+function waehle(f,t,b){
+  if(f.multi){
+    let l=antw[f.k]||[];
+    const nichts='Erst mal nichts davon';
+    if(f.solo && f.solo.includes(t)){ antw[f.k]=[t]; frage(idx); return; }
+    if(f.solo) l=l.filter(x=>!f.solo.includes(x));
+    if(t===nichts) l = l.includes(t)?[]:[t];
+    else { l=l.filter(x=>x!==nichts); l = l.includes(t)? l.filter(x=>x!==t) : [...l,t]; }
+    if(f.max && l.length>f.max) l=l.slice(-f.max);
+    antw[f.k]=l; frage(idx); if(t===f.eigen && l.includes(t)) $('eigenWort').focus(); return;
+  }
+  if(f.k==='website'&&antw.website!==t){ delete antw.blick; if(antw.eintrag) antw.eintrag=antw.eintrag.filter(x=>x!=='Link zu meiner Website'); }
+  if(f.detail){ antw[f.k]=t; if(f.detail.nur && !f.detail.nur.includes(t)){ delete antw[f.k+'Detail']; b.classList.add('gewaehlt'); setTimeout(weiter,280); return; } frage(idx); return; }
+  antw[f.k]=t; b.classList.add('gewaehlt');
+  setTimeout(weiter,280);
+}
+function weiter(){
+  if(FRAGEN[idx].k==='ort'){ suche(); return; }
+  verlauf.push(idx);
+  if(idx<FRAGEN.length-1) frage(idx+1);
+  else { ergebnis(); zeige('ergebnis'); merke('ergebnis'); }
+}
+/* MUSTER: erfundene Beispieldaten, es geht keine Anfrage an Google */
+let lauf=0;
+function suche(){
+  const nr=++lauf; if(document.activeElement) document.activeElement.blur();
+  antw.platz='Ja, weiter unten'; antw.eintrag=['Fotos meiner Arbeit','Meine Leistungen','Aktuelle Öffnungszeiten','Neue Bewertungen'];
+  $('fundLaden').hidden=false; $('fundDa').hidden=true; zeige('fund');
+  const S=['Ich schau mal bei Google nach dir …','Ich lese deine Bewertungen …',`Jetzt suche ich „${leistung()} ${ort()}“ …`];
+  S.forEach((x,i)=>setTimeout(()=>{ if(nr===lauf) $('fundText').textContent=x; },i*1300));
+  setTimeout(()=>{ if(nr!==lauf) return;
+    $('fundName').textContent=antw.name.trim();
+    $('fundListe').innerHTML=[[1,'23 Bewertungen, 4,9 Sterne'],[1,'Schöne Fotos sind drin'],[1,'Öffnungszeiten sind drin'],[0,'Kein Link zu einer Website'],[0,`Bei „${leistung()} ${ort()}“ kommen erst vier andere`]].map(([ok,x],i)=>`<li class="${ok?'ja':'nein'}" style="animation-delay:${i*.35}s"><i>${ok?'✓':'✗'}</i>${esc(x)}</li>`).join('');
+    $('fundLaden').hidden=true; $('fundDa').hidden=false; scrollTo({top:0}); },4000);
+}
+/* ===== Auswertung: feste Texte, Reihenfolge = Weg der Kundin ===== */
+function schrauben(){
+  const e=antw.eintrag||[], b=antw.blick||[], L=leistung(), O=ort(), S=mitSeite(), kein=e.includes(KEIN), keinI=b.includes(KEINI), top=antw.platz===OBEN;
+  const g=[], w=[];
+  if(kein) g.push(['Bei Google fehlt dein Eintrag.','Hol dir deinen Google-Eintrag','Der ist kostenlos und zeigt deine Fotos, deine Leistungen und deine Öffnungszeiten auf einen Blick.','Deine Wunschkundin sucht oft direkt auf der Karte. Dort kannst du erst mit einem Eintrag auftauchen.',1]);
+  else if(e.includes(WN)) g.push(['Dein Google-Profil kennst du gerade nicht auswendig.','Schau einmal kurz in dein Google-Profil','Such bei Google nach dem Namen deines Business. Siehst du deine Fotos, deine Leistungen und deine Öffnungszeiten?','Deine Wunschkundin sieht genau das, oft noch vor deinem Instagram.',1]);
+  else {
+    if(!e.includes('Meine Leistungen')) g.push(['In deinem Google-Eintrag fehlen deine Leistungen.',`Schreib „${L}“ als Leistung in deinen Google-Eintrag`,'Trag am besten gleich alles ein, was du anbietest.','Deine Wunschkundin sucht genau danach. So weiß auch Google, dass sie bei dir richtig ist.',1]);
+    if(S&&!e.includes('Link zu meiner Website')) g.push(['In deinem Google-Eintrag fehlt der Link zu deiner Website.','Verlink deine Website in deinem Google-Eintrag','Kopier die Adresse deiner Website und setz sie dort ein.','Deine Wunschkundin tippt einmal drauf und lernt dich gleich richtig kennen.',1]);
+    if(!e.includes('Fotos meiner Arbeit')) g.push(['In deinem Google-Eintrag fehlen Fotos von deiner Arbeit.','Lade fünf Lieblingsfotos in deinen Google-Eintrag','Von deinem Raum, von deiner Arbeit und natürlich von dir.','Deine Wunschkundin kann sich schon vor dem ersten Termin vorstellen, wie es bei dir ist.',1]);
+    if(!e.includes('Neue Bewertungen')) g.push(['Bei Google fehlen neue Bewertungen.','Bitte eine Stammkundin um eine Google-Bewertung','Frag sie nach dem Termin, ob du ihr deinen Google-Link per WhatsApp schicken darfst. Am besten, wenn sie noch übers ganze Gesicht strahlt😊','Deine Wunschkundin war noch nie bei dir. Schwärmt eine andere Kundin von dir, traut sie sich viel leichter.']);
+    if(!e.includes('Aktuelle Öffnungszeiten')) g.push(['Bei Google fehlen deine aktuellen Öffnungszeiten.','Trag deine Öffnungszeiten bei Google ein','Denk auch an deinen Urlaub und die Feiertage.','Deine Wunschkundin weiß dann genau, wann du für sie da bist.',1]);
+  }
+  if(!kein&&!g.length&&!top) g.push([antw.platz==='Weiß ich gar nicht'?'':'Bei Google stehst du noch nicht ganz oben.','Bitte drei Stammkundinnen um eine Google-Bewertung','Schick ihnen einfach den Link zu deinem Google-Eintrag.','Bewertungen zählen mit, wenn Google entscheidet, wen deine Wunschkundin zuerst sieht.']);
+  const wo=S?'auf deine Website':'in dein Instagram-Profil', da=S?'Auf deiner Website':'In deinem Instagram-Profil';
+  if(!S&&keinI) w.push(['','Schreib in drei Sätzen auf, wer du bist','Wer bist du, was machst du und warum machst du es so gerne?','Deine Wunschkundin lernt dich so schon ein bisschen kennen. Diese drei Sätze kannst du überall zeigen, auch auf deinem Flyer.']);
+  else {
+    if(!b.includes('Was ich mache')) w.push([`${da} sieht man nicht gleich, was du machst.`,`Schreib „${L}“ ganz oben ${wo}`,'Kurz und klar, ohne Fachwörter drumherum.','Deine Wunschkundin merkt auf den ersten Blick: Hier bin ich richtig.']);
+    if(!b.includes(S?'Einen Termin-Knopf':'Einen Buchungslink')) w.push(S?['Auf deiner Website fehlt oben ein Termin-Knopf.','Setz einen Termin-Knopf ganz oben auf deine Website','Er führt direkt zu deinem Buchungslink oder zu deiner Telefonnummer.','Deine Wunschkundin kann sich gleich melden, auch abends um zehn.']
+      :['Bei Instagram findet sie keinen Buchungslink.','Setz deinen Buchungslink ganz oben in dein Instagram-Profil','Hast du keinen? Dann nimm deine Telefonnummer.','Deine Wunschkundin kann sich gleich melden, auch abends um zehn.']);
+    if(!S&&!b.includes('Neue Posts')) w.push(['Dein letzter Post ist schon über zwei Wochen her.','Ein Foto, ein Satz, fertig!','Das geht sogar zwischen zwei Terminen. Such dir eins aus und schreib den Satz einfach ab:\n• Dein Raum am Morgen: „Gleich kommt meine erste Kundin, ich freu mich schon!“\n• Deine Hände bei der Arbeit: „Das ist mein liebster Moment bei jedem Termin.“\n• Dein Lieblingsprodukt: „Ohne das hier geht bei mir gar nichts.“','So sieht deine Wunschkundin sofort: Bei dir brennt Licht😊\nMach dein Foto am besten gleich und verlink mich: @simone_k_a_t_z. Dann schau ich bei dir vorbei🌸']);
+    if(!b.includes('Mich selbst')) w.push([S?'Auf deiner Website bist du nicht gleich zu sehen.':'Auf deinem Profilbild bist du nicht zu sehen.',S?'Zeig dich ganz oben auf deiner Website':'Zeig dein Gesicht auf deinem Instagram-Profilbild','Ein freundliches Foto, auf dem du gut zu erkennen bist.','Deine Wunschkundin kommt ja wegen dir und möchte dich auch sehen😊']);
+    if(!b.includes('Meinen Ort')) w.push([`${da} sieht man nicht gleich, wo du bist.`,`Schreib „${O}“ ganz oben ${wo}`,'Der Ort oder Stadtteil reicht schon.','Deine Wunschkundin sieht sofort, ob du in ihrer Nähe bist.']);
+    if(!S) w.push(['','Pinne drei Posts ganz oben in deinem Profil an','Einen über dich, einen mit deiner Arbeit und einen, der zeigt, wie man bei dir einen Termin bucht.','Deine Wunschkundin schaut sich oft mehrere Profile an. Bei dir sieht sie sofort, wer sie behandelt und wie du arbeitest.']);
+  }
+  const plus=[
+    ['','Lass deine Kundinnen erzählen','Frag eine Stammkundin, warum sie gerne zu dir kommt. '+(keinI?'Schreib dir ihre Worte gleich auf.':'Wenn sie einverstanden ist, mach aus ihrer Antwort einen Post.'),'Über sich selbst schwärmen ist gar nicht so leicht. Deine Stammkundin macht das gerne für dich😊'],
+    ['','Lade jeden Monat ein neues Foto in deinen Google-Eintrag','Ein schönes Foto vom Handy reicht völlig.','Deine Wunschkundin sieht, dass bei dir gerade richtig was los ist.',1],
+    ['',`Zeig ${S?'deine Website':keinI?'deinen Google-Eintrag':'dein Profil'} zehn Sekunden lang einer Freundin`,'Frag sie danach, was du machst und für wen.','Hat deine Freundin es sofort verstanden, versteht es auch deine Wunschkundin.']];
+  const r=g.slice(0,2); w.slice(0,3-r.length).forEach(x=>r.push(x));
+  g.slice(2).forEach(x=>{ if(r.length<3) r.push(x); });
+  if(r.length===1&&kein) plus.splice(1,1);
+  plus.forEach(x=>{ if(r.length<3) r.push(x); });
+  return r;
+}
+/* Was schon da ist: von 10 Punkten, mit und ohne Website */
+function gutes(){
+  const e=(antw.eintrag||[]).filter(x=>x!==KEIN&&x!==NICHTS&&x!==WN), b=(antw.blick||[]).filter(x=>x!==NICHTS&&x!==KEINI);
+  return e.length+b.length+(!(antw.eintrag||[]).includes(KEIN)&&antw.platz===OBEN?1:0);
+}
+/* Vier Schlüsse. Grenze: bis 3 offene Punkte = wenig (die drei Stellschrauben reichen), ab 4 = viel */
+const WENIG=3;
+function fall(){ if(!mitSeite()) return 4; if(willNeu()) return 3; return 10-gutes()<=WENIG?1:2; }
+const SCHLUSS={
+ 1:['In deiner Seite steckt <span class="pk">noch mehr</span>','Es ist auf alle Fälle noch viel mehr Potenzial versteckt ✨ Wenn du ganz genau wissen willst, was noch alles in deiner Seite steckt, erstelle ich dir gerne einen detaillierten professionellen Web-Check😊',['Web-Check','Website aufpeppen']],
+ 2:['„Wann soll ich das denn noch <span class="pk">machen?</span>“','Genau dafür bin ich da. Kümmer du dich um deine Kundinnen, deine Website nehme ich unter meine Profi-Lupe😊',['Web-Check','Neue Website']],
+ 3:['Lass uns <span class="pk">neu</span> anfangen','Was dir gerade noch fehlt, denken wir gleich mit. So passt deine neue Website von Anfang an zu dir😊',['Neue Website']],
+ 4:['Zeig, <span class="pk">wer du bist</span>','Bevor deine Wunschkundin ihren ersten Termin macht, möchte sie wissen, zu wem sie da kommt. Auf deiner Website lernt sie dich kennen, in aller Ruhe und ganz persönlich😊',['Meine erste Website']]
+};
+const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function ergebnis(){
+  const kein=(antw.eintrag||[]).includes(KEIN), oben=!kein&&antw.platz===OBEN, n=gutes();
+  const da=[...(antw.eintrag||[]).map(x=>({'Fotos meiner Arbeit':'die Fotos bei Google','Meine Leistungen':'deine Leistungen bei Google','Aktuelle Öffnungszeiten':'deine Öffnungszeiten','Neue Bewertungen':'deine Bewertungen','Link zu meiner Website':'der Link zu deiner Website'})[x]),
+    ...(antw.blick||[]).map(x=>({'Mich selbst':'dein Gesicht','Was ich mache':'was du machst','Meinen Ort':'dein Ort','Einen Termin-Knopf':'dein Termin-Knopf','Einen Buchungslink':'dein Buchungslink','Neue Posts':'deine neuen Posts'})[x])].filter(Boolean);
+  const liste=l=>gross(l.length<2?l[0]:l.slice(0,-1).join(', ')+' und '+l[l.length-1]);
+  $('ergGoogle').textContent=`„${leistung()} ${ort()}“ suchen →`; $('ergGoogle').href=google();
+  $('ergFuer').textContent=`${leistung()} · ${ort()}`;
+  $('ergGut').innerHTML=oben?'<b>Richtig stark:</b> Bei Google findet man dich schon ganz oben!'
+    :n?`<b>Das sitzt schon:</b> ${n>3?n+' Sachen hast du bereits richtig gut gemacht.':liste(da)+'.'}`:'<b>Schön, dass du hingeschaut hast!</b> Mit diesen dreien fängst du an.';
+  const l=schrauben();
+  $('ergWie').textContent=kein?'Wo das geht? Direkt bei Google: Such nach „Google Unternehmensprofil“, so heißt dein Eintrag dort.':'Wo das geht? Direkt bei Google: Melde dich mit deinem Google-Konto an, such den Namen deines Business und tipp auf „Profil bearbeiten“.';
+  $('ergWie').hidden=!l.some(x=>x[4]);
+  $('ergListe').innerHTML=l.map((s,i)=>`<div class="schraube"><span class="nr">${i+1}</span><div>${s[0]?`<p class="weh">${esc(s[0])}</p>`:''}<h3>${esc(s[1])}</h3>${s[2].split('\n').map(z=>`<p class="so${z[0]==='•'?' idee':''}">${esc(z.replace('• ',''))}</p>`).join('')}${s[3].split('\n').map((z,n)=>`<p class="warum${n?' mach':''}">${esc(z)}</p>`).join('')}</div></div>`).join('');
+  const [titel,text,knoepfe]=SCHLUSS[fall()];
+  $('wegTitel').innerHTML=titel;
+  $('wegText').textContent=text;
+  $('wege').innerHTML=knoepfe.map(x=>`<button class="btn" type="button" data-w="${x}">${x} →</button>`).join('');
+  $('wege').querySelectorAll('button').forEach(k=>k.onclick=()=>whatsapp(k.dataset.w));
+}
+function nachricht(wort){
+  return [`*${wort}*`,``,`Hallo Simone🌸 dazu hätte ich gerne alle Infos.`,``,`Leistung: ${leistung()}`,`Ort: ${ort()}`,...(mitSeite()?[`Website: ${willNeu()?'habe ich, ich brauche aber eine neue':'habe ich schon'}`]:[]),``,`Meine 3 Stellschrauben aus dem Sichtbarkeits-Check:`,...schrauben().map((s,i)=>`${i+1}. ${s[1]}`)].join('\n');
+}
+function whatsapp(wort){
+  const x=encodeURIComponent(nachricht(wort)), wa=`https://wa.me/${NUMMER}?text=${x}`;
+  if(!istLaptop()){ location.href=wa; return; }
+  const box=$('lpQr'); box.innerHTML=''; box.style.display='';
+  /* kurzer Text im Code, sonst wird er zu fein zum Scannen */
+  const kurz=`https://wa.me/${NUMMER}?text=`+encodeURIComponent(`${wort}: Hallo Simone, dazu hätte ich gerne alle Infos (${leistung()}, ${ort()})`);
+  if(window.QRCode) new QRCode(box,{text:kurz,width:180,height:180,colorDark:'#1A1A2E',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.L}); else box.style.display='none';
+  $('lpWeb').href=`https://web.whatsapp.com/send?phone=${NUMMER}&text=${x}`; $('lpHinter').classList.add('auf');
+}
+function istLaptop(){ return matchMedia('(hover: hover) and (pointer: fine)').matches && innerWidth>820; }
+
+/* Ereignisse */
+$('los').onclick=()=>{ verlauf=[]; frage(0); };
+$('neu').onclick=()=>{ Object.keys(antw).forEach(k=>delete antw[k]); verlauf=[]; try{ localStorage.removeItem('checkmuster'); }catch(e){} zeige('start'); };
+let weg=false;
+$('schau').onclick=()=>{ merke('frage'); weg=true; try{ localStorage.setItem('check12weg','1'); }catch(e){} };
+function wiederDa(){ let w=weg; try{ w=w||localStorage.getItem('check12weg')==='1'; localStorage.removeItem('check12weg'); }catch(e){} weg=false;
+  if(w&&$('frage').classList.contains('active')) $('blase').textContent='Schön, dass du wieder da bist! Was hast du gesehen?'; }
+addEventListener('pageshow',wiederDa); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) wiederDa(); });
+$('weiter').onclick=weiter;
+$('nameWort').oninput=()=>{ antw.name=$('nameWort').value; pruefeWeiter(FRAGEN[idx]); };
+$('nameWort').onkeydown=e=>{ if(e.key==='Enter') $('feldWort').focus(); };
+$('feldWort').oninput=()=>{ antw[FRAGEN[idx].k]=$('feldWort').value; pruefeWeiter(FRAGEN[idx]); };
+$('feldWort').onkeydown=e=>{ if(e.key==='Enter' && !$('weiter').disabled) weiter(); };
+$('eigenWort').oninput=()=>{ antw[FRAGEN[idx].k+'Eigen']=$('eigenWort').value; pruefeWeiter(FRAGEN[idx]); };
+/* beim Tippen: Knopf unter das Feld, kurz verzoegert zurueck, damit der Tipp auf „Weiter“ sicher trifft */
+addEventListener('focusin',e=>{ if(e.target.matches('input')) document.body.classList.add('tippt'); });
+addEventListener('focusout',()=>setTimeout(()=>{ if(!(document.activeElement&&document.activeElement.matches('input'))) document.body.classList.remove('tippt'); },400));
+$('fundWeiter').onclick=()=>{ verlauf.push(idx); frage(idx+1); };
+$('markeStart').onclick=()=>zeige('start');
+$('zurueck').onclick=()=>{
+  if($('fund').classList.contains('active')){ lauf++; frage(idx); zeige('frage'); return; }
+  if($('ergebnis').classList.contains('active')) { frage(FRAGEN.length-1); verlauf.pop(); return; }
+  if(verlauf.length){ frage(verlauf.pop()); } else zeige('start');
+};
+$('lpZu').onclick=()=>$('lpHinter').classList.remove('auf');
+$('lpHinter').onclick=e=>{ if(e.target.id==='lpHinter') $('lpHinter').classList.remove('auf'); };
+/* Kommt sie aus Google zurück und das Handy hat neu geladen, geht es an derselben Stelle weiter */
+try{ let m=JSON.parse(localStorage.getItem('checkmuster')||'null'); if(m&&Date.now()-m.zeit>864e5){ localStorage.removeItem('checkmuster'); m=null; } if(m){ Object.assign(antw,m.antw); waehleFragen(); verlauf=m.verlauf; if(m.wo==='ergebnis'){ idx=m.idx; ergebnis(); zeige('ergebnis'); } else frage(m.idx); } }catch(e){}
+addEventListener('keydown',e=>{ if(e.key==='Escape') $('lpHinter').classList.remove('auf'); });
+
+
+</script>
+</body>
+</html>

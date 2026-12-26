@@ -246,6 +246,7 @@ body.auf-start main{background:var(--rosa);min-height:calc(100svh - 30px - 64px 
 body.auf-start main{min-height:calc(100svh - 30px - 64px - 77px)} @media(max-height:700px),(min-width:600px) and (max-height:860px){body.auf-start main{min-height:calc(100svh - 30px - 54px - 77px)}} @media(max-width:340px){.fuss .recht{margin-top:2px;padding:4px 8px}}
 .warum.mach{font-weight:700;color:var(--dunkel,#1A1A2E)}
 @media(pointer:coarse){body.tippt #weiterZeile{position:static;margin-top:0;padding:16px 0 90px;background:none}}
+.selbst{margin:26px 0 4px;text-align:center}.selbst>p:first-child{font-weight:700;font-size:18px;line-height:1.35;margin-bottom:12px}
 </style>
 </head>
 <body class="auf-start">
@@ -311,6 +312,7 @@ body.auf-start main{min-height:calc(100svh - 30px - 64px - 77px)} @media(max-hei
       <div class="gut" id="ergGut"></div>
       <div id="ergListe"></div>
       <p class="hinweis" id="ergWie"></p>
+      <div class="selbst"><p>Schau mal, wen deine Wunschkundin gerade findet.</p><a class="schau" id="ergGoogle" href="#"></a><p class="rueckweg">Danach einfach mit <b>←</b> zurück, dein Ergebnis bleibt da.</p></div>
       <div class="weiterweg">
         <h2 id="wegTitel"></h2>
         <p id="wegText"></p>
@@ -341,36 +343,35 @@ const $=id=>document.getElementById(id);
 const NUMMER='491726013500';
 
 /* ===== Die 6 Fragen ===== */
-const NICHTS='Nichts davon', KEIN='Kein Eintrag', KEINI='Kein Instagram', JA='Ja, habe ich', NEUE='Ja, aber ich brauche eine neue';
+const NICHTS='Nichts davon', KEIN='Ich habe noch keins', WN='Weiß ich gerade nicht', OBEN='Ja, ganz oben', KEINI='Kein Instagram', JA='Ja, habe ich', NEUE='Ja, aber ich brauche eine neue';
 const google=()=>'https://www.google.com/search?q='+encodeURIComponent(leistung()+' '+ort());
 const gross=t=>{ t=(t||'').trim(); return t.charAt(0).toUpperCase()+t.slice(1); };
 const leistung=()=>gross(antw.herzDetail), ort=()=>gross(antw.ort), willNeu=()=>antw.website===NEUE, mitSeite=()=>antw.website===JA||willNeu();
-function seite(){ let s=(antw.websiteDetail||'').trim(); if(!/^https?:\/\//i.test(s)) s='https://'+s; try{ const u=new URL(s); return u.hostname.includes('.')?u.href:''; }catch(e){ return ''; } }
 const ALLE=[
- {k:'website', detail:{label:'Wie lautet deine Website?', ph:'z. B. deine-seite.de', pflicht:[JA,NEUE], nur:[JA,NEUE]}, blase:'Erzähl mal, wo stehst du?',
+ {k:'website', blase:'Erzähl mal, wo stehst du?',
   text:'Hast du schon eine Website?', hinweis:'', trenner:2, opt:[['',JA,''],['',NEUE,''],['','Noch keine Website','']]},
  {k:'herz', detail:{label:'Deine wichtigste Leistung', ph:{'Beauty & Styling':'z. B. Wimpernlifting','Medical Beauty':'z. B. Microneedling','Wellness & Spa':'z. B. Hot-Stone-Massage','Etwas ganz anderes':'z. B. deine Lieblingsbehandlung'}, pflicht:['Beauty & Styling','Medical Beauty','Wellness & Spa','Etwas ganz anderes']}, blase:'Jetzt zu deinem Business.',
   text:'Womit möchtest du gefunden werden?', hinweis:'Wähl deinen Bereich und schreib deine wichtigste Leistung dazu.',
   opt:[['','Beauty & Styling',''],['','Medical Beauty',''],['','Wellness & Spa',''],['','Etwas ganz anderes','Auch das passt!']]},
  {k:'ort', feld:{ph:'z. B. Rottenburg am Neckar'}, blase:'Ganz wichtig für Google.', text:'Wo ist dein Business?', hinweis:'Ort oder Stadtteil, da suchen deine Kundinnen nach dir.', opt:[]},
- {k:'platz', schau:()=>[`„${leistung()} ${ort()}“ suchen →`,google()], blase:'Spiel mal deine Wunschkundin.',
-  text:'Wo stehst du bei Google?', hinweis:'Tipp auf den Knopf. Unter der kleinen Karte kommt eine Liste. Stehst du drin?',
-  opt:[['','Unter den ersten drei',''],['','Weiter unten','Erst in der langen Liste'],['','Gar nicht','Oder es kommt keine Karte']]},
- {k:'eintrag', multi:true, solo:[KEIN,NICHTS], schau:()=>['Google öffnen →','https://www.google.com/'], blase:'Jetzt such dich mal selbst.',
-  text:'Was zeigt Google über dich?', hinweis:'Gib den Namen deines Business ein, dann kommt ein Kasten über dich. Wähl alles, was du siehst.', mark:'alles, was du siehst',
-  opt:()=>[['','Fotos meiner Arbeit',''],['','Meine Leistungen',''],['','Aktuelle Öffnungszeiten',''],['','Neue Bewertungen','Aus den letzten drei Monaten'],...(mitSeite()?[['','Link zu meiner Website','']]:[]),['',NICHTS,''],['',KEIN,'Zu mir kommt kein Kasten']]},
- {k:'blick', multi:true, blase:'Zum Schluss dein erster Eindruck.', nurMit:true, solo:[NICHTS], schau:()=>seite()?['Meine Website öffnen →',seite()]:null,
-  text:'Was siehst du sofort?', hinweis:'Schau sie dir am Handy an, aber noch nicht scrollen😉 Wähl alles, was du siehst.', mark:'alles, was du siehst',
+ {k:'platz', blase:'Spiel mal deine Wunschkundin.',
+  text:'Findet man dich bei Google?', hinweis:()=>`Stell dir vor, jemand sucht „${leistung()} ${ort()}“.`,
+  opt:[['',OBEN,''],['','Ja, weiter unten',''],['','Nein',''],['','Weiß ich gar nicht','']]},
+ {k:'eintrag', multi:true, solo:[KEIN,NICHTS,WN], blase:'Hier reicht dein Bauchgefühl.',
+  text:'Was hast du in deinem Google-Profil?', hinweis:'Tipp alles an, was du schon drin hast. Aus dem Kopf reicht.', mark:'alles',
+  opt:()=>[['','Fotos meiner Arbeit',''],['','Meine Leistungen',''],['','Aktuelle Öffnungszeiten',''],['','Neue Bewertungen','Aus den letzten drei Monaten'],...(mitSeite()?[['','Link zu meiner Website','']]:[]),['',NICHTS,''],['',WN,''],['',KEIN,'']]},
+ {k:'blick', multi:true, blase:'Zum Schluss dein erster Eindruck.', nurMit:true, solo:[NICHTS],
+  text:'Was sieht man sofort auf deiner Website?', hinweis:'Tipp alles an, was ganz oben steht. Aus dem Kopf reicht.', mark:'alles',
   opt:[['','Mich selbst',''],['','Was ich mache',''],['','Meinen Ort',''],['','Einen Termin-Knopf',''],['',NICHTS,'']]},
  {k:'blick', multi:true, blase:'Zum Schluss dein erster Eindruck.', nurMit:false, solo:[NICHTS,KEINI],
-  text:'Was zeigt dein Instagram?', hinweis:'Schau dein Profil mit den Augen deiner Wunschkundin an. Wähl alles, was du siehst.', mark:'alles, was du siehst',
+  text:'Was zeigt dein Instagram?', hinweis:'Tipp alles an, was in deinem Profil zu sehen ist. Aus dem Kopf reicht.', mark:'alles',
   opt:[['','Mich selbst','Auf dem Profilbild'],['','Was ich mache',''],['','Meinen Ort',''],['','Einen Buchungslink','Oder deine Telefonnummer'],['','Neue Posts','Aus den letzten zwei Wochen'],['',NICHTS,''],['',KEINI,'']]}
 ];
 const wert=x=>typeof x==='function'?x():x;
 let FRAGEN=[];
 function waehleFragen(){ FRAGEN=ALLE.filter(f=>f.nurMit===undefined||f.nurMit===mitSeite()); }
 const antw={}; let idx=0; let verlauf=[]; waehleFragen();
-function merke(wo){ try{ localStorage.setItem('check12',JSON.stringify({antw,idx,verlauf,wo,zeit:Date.now()})); }catch(e){} }
+function merke(wo){ try{ localStorage.setItem('check18',JSON.stringify({antw,idx,verlauf,wo,zeit:Date.now()})); }catch(e){} }
 
 function zeige(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
@@ -442,9 +443,10 @@ function weiter(){
 }
 /* ===== Auswertung: feste Texte, Reihenfolge = Weg der Kundin ===== */
 function schrauben(){
-  const e=antw.eintrag||[], b=antw.blick||[], L=leistung(), O=ort(), S=mitSeite(), kein=e.includes(KEIN), keinI=b.includes(KEINI), top=antw.platz==='Unter den ersten drei';
+  const e=antw.eintrag||[], b=antw.blick||[], L=leistung(), O=ort(), S=mitSeite(), kein=e.includes(KEIN), keinI=b.includes(KEINI), top=antw.platz===OBEN;
   const g=[], w=[];
   if(kein) g.push(['Bei Google fehlt dein Eintrag.','Hol dir deinen Google-Eintrag','Der ist kostenlos und zeigt deine Fotos, deine Leistungen und deine Öffnungszeiten auf einen Blick.','Deine Wunschkundin sucht oft direkt auf der Karte. Dort kannst du erst mit einem Eintrag auftauchen.',1]);
+  else if(e.includes(WN)) g.push(['Dein Google-Profil kennst du gerade nicht auswendig.','Schau einmal kurz in dein Google-Profil','Such bei Google nach dem Namen deines Business. Siehst du deine Fotos, deine Leistungen und deine Öffnungszeiten?','Deine Wunschkundin sieht genau das, oft noch vor deinem Instagram.',1]);
   else {
     if(!e.includes('Meine Leistungen')) g.push(['In deinem Google-Eintrag fehlen deine Leistungen.',`Schreib „${L}“ als Leistung in deinen Google-Eintrag`,'Trag am besten gleich alles ein, was du anbietest.','Deine Wunschkundin sucht genau danach. So weiß auch Google, dass sie bei dir richtig ist.',1]);
     if(S&&!e.includes('Link zu meiner Website')) g.push(['In deinem Google-Eintrag fehlt der Link zu deiner Website.','Verlink deine Website in deinem Google-Eintrag','Kopier die Adresse deiner Website und setz sie dort ein.','Deine Wunschkundin tippt einmal drauf und lernt dich gleich richtig kennen.',1]);
@@ -452,7 +454,7 @@ function schrauben(){
     if(!e.includes('Neue Bewertungen')) g.push(['Bei Google fehlen neue Bewertungen.','Bitte eine Stammkundin um eine Google-Bewertung','Frag sie nach dem Termin, ob du ihr deinen Google-Link per WhatsApp schicken darfst. Am besten, wenn sie noch übers ganze Gesicht strahlt😊','Deine Wunschkundin war noch nie bei dir. Schwärmt eine andere Kundin von dir, traut sie sich viel leichter.']);
     if(!e.includes('Aktuelle Öffnungszeiten')) g.push(['Bei Google fehlen deine aktuellen Öffnungszeiten.','Trag deine Öffnungszeiten bei Google ein','Denk auch an deinen Urlaub und die Feiertage.','Deine Wunschkundin weiß dann genau, wann du für sie da bist.',1]);
   }
-  if(!kein&&!g.length&&!top) g.push(['Bei Google stehst du noch nicht unter den ersten drei.','Bitte drei Stammkundinnen um eine Google-Bewertung','Schick ihnen einfach den Link zu deinem Google-Eintrag.','Bewertungen zählen mit, wenn Google entscheidet, wen deine Wunschkundin zuerst sieht.']);
+  if(!kein&&!g.length&&!top) g.push([antw.platz==='Weiß ich gar nicht'?'':'Bei Google stehst du noch nicht ganz oben.','Bitte drei Stammkundinnen um eine Google-Bewertung','Schick ihnen einfach den Link zu deinem Google-Eintrag.','Bewertungen zählen mit, wenn Google entscheidet, wen deine Wunschkundin zuerst sieht.']);
   const wo=S?'auf deine Website':'in dein Instagram-Profil', da=S?'Auf deiner Website':'In deinem Instagram-Profil';
   if(!S&&keinI) w.push(['','Schreib in drei Sätzen auf, wer du bist','Wer bist du, was machst du und warum machst du es so gerne?','Deine Wunschkundin lernt dich so schon ein bisschen kennen. Diese drei Sätze kannst du überall zeigen, auch auf deinem Flyer.']);
   else {
@@ -476,8 +478,8 @@ function schrauben(){
 }
 /* Was schon da ist: von 10 Punkten, mit und ohne Website */
 function gutes(){
-  const e=(antw.eintrag||[]).filter(x=>x!==KEIN&&x!==NICHTS), b=(antw.blick||[]).filter(x=>x!==NICHTS&&x!==KEINI);
-  return e.length+b.length+(!(antw.eintrag||[]).includes(KEIN)&&antw.platz==='Unter den ersten drei'?1:0);
+  const e=(antw.eintrag||[]).filter(x=>x!==KEIN&&x!==NICHTS&&x!==WN), b=(antw.blick||[]).filter(x=>x!==NICHTS&&x!==KEINI);
+  return e.length+b.length+(!(antw.eintrag||[]).includes(KEIN)&&antw.platz===OBEN?1:0);
 }
 /* Vier Schlüsse. Grenze: bis 3 offene Punkte = wenig (die drei Stellschrauben reichen), ab 4 = viel */
 const WENIG=3;
@@ -490,12 +492,13 @@ const SCHLUSS={
 };
 const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function ergebnis(){
-  const kein=(antw.eintrag||[]).includes(KEIN), oben=!kein&&antw.platz==='Unter den ersten drei', n=gutes();
+  const kein=(antw.eintrag||[]).includes(KEIN), oben=!kein&&antw.platz===OBEN, n=gutes();
   const da=[...(antw.eintrag||[]).map(x=>({'Fotos meiner Arbeit':'die Fotos bei Google','Meine Leistungen':'deine Leistungen bei Google','Aktuelle Öffnungszeiten':'deine Öffnungszeiten','Neue Bewertungen':'deine Bewertungen','Link zu meiner Website':'der Link zu deiner Website'})[x]),
     ...(antw.blick||[]).map(x=>({'Mich selbst':'dein Gesicht','Was ich mache':'was du machst','Meinen Ort':'dein Ort','Einen Termin-Knopf':'dein Termin-Knopf','Einen Buchungslink':'dein Buchungslink','Neue Posts':'deine neuen Posts'})[x])].filter(Boolean);
   const liste=l=>gross(l.length<2?l[0]:l.slice(0,-1).join(', ')+' und '+l[l.length-1]);
+  $('ergGoogle').textContent=`„${leistung()} ${ort()}“ suchen →`; $('ergGoogle').href=google();
   $('ergFuer').textContent=`${leistung()} · ${ort()}`;
-  $('ergGut').innerHTML=oben?'<b>Richtig stark:</b> Bei Google bist du schon unter den ersten drei!'
+  $('ergGut').innerHTML=oben?'<b>Richtig stark:</b> Bei Google findet man dich schon ganz oben!'
     :n?`<b>Das sitzt schon:</b> ${n>3?n+' Sachen hast du bereits richtig gut gemacht.':liste(da)+'.'}`:'<b>Schön, dass du hingeschaut hast!</b> Mit diesen dreien fängst du an.';
   const l=schrauben();
   $('ergWie').textContent=kein?'Wo das geht? Direkt bei Google: Such nach „Google Unternehmensprofil“, so heißt dein Eintrag dort.':'Wo das geht? Direkt bei Google: Melde dich mit deinem Google-Konto an, such den Namen deines Business und tipp auf „Profil bearbeiten“.';
@@ -508,7 +511,7 @@ function ergebnis(){
   $('wege').querySelectorAll('button').forEach(k=>k.onclick=()=>whatsapp(k.dataset.w));
 }
 function nachricht(wort){
-  return [`*${wort}*`,``,`Hallo Simone🌸 dazu hätte ich gerne alle Infos.`,``,`Leistung: ${leistung()}`,`Ort: ${ort()}`,...(mitSeite()?[`Website: ${(antw.websiteDetail||'').trim()}`]:[]),``,`Meine 3 Stellschrauben aus dem Sichtbarkeits-Check:`,...schrauben().map((s,i)=>`${i+1}. ${s[1]}`)].join('\n');
+  return [`*${wort}*`,``,`Hallo Simone🌸 dazu hätte ich gerne alle Infos.`,``,`Leistung: ${leistung()}`,`Ort: ${ort()}`,...(mitSeite()?[`Website: ${willNeu()?'habe ich, ich brauche aber eine neue':'habe ich schon'}`]:[]),``,`Meine 3 Stellschrauben aus dem Sichtbarkeits-Check:`,...schrauben().map((s,i)=>`${i+1}. ${s[1]}`)].join('\n');
 }
 function whatsapp(wort){
   const x=encodeURIComponent(nachricht(wort)), wa=`https://wa.me/${NUMMER}?text=${x}`;
@@ -523,7 +526,7 @@ function istLaptop(){ return matchMedia('(hover: hover) and (pointer: fine)').ma
 
 /* Ereignisse */
 $('los').onclick=()=>{ verlauf=[]; frage(0); };
-$('neu').onclick=()=>{ Object.keys(antw).forEach(k=>delete antw[k]); verlauf=[]; try{ localStorage.removeItem('check12'); }catch(e){} zeige('start'); };
+$('neu').onclick=()=>{ Object.keys(antw).forEach(k=>delete antw[k]); verlauf=[]; try{ localStorage.removeItem('check18'); }catch(e){} zeige('start'); };
 let weg=false;
 $('schau').onclick=()=>{ merke('frage'); weg=true; try{ localStorage.setItem('check12weg','1'); }catch(e){} };
 function wiederDa(){ let w=weg; try{ w=w||localStorage.getItem('check12weg')==='1'; localStorage.removeItem('check12weg'); }catch(e){} weg=false;
@@ -544,7 +547,7 @@ $('zurueck').onclick=()=>{
 $('lpZu').onclick=()=>$('lpHinter').classList.remove('auf');
 $('lpHinter').onclick=e=>{ if(e.target.id==='lpHinter') $('lpHinter').classList.remove('auf'); };
 /* Kommt sie aus Google zurück und das Handy hat neu geladen, geht es an derselben Stelle weiter */
-try{ let m=JSON.parse(localStorage.getItem('check12')||'null'); if(m&&Date.now()-m.zeit>864e5){ localStorage.removeItem('check12'); m=null; } if(m){ Object.assign(antw,m.antw); waehleFragen(); verlauf=m.verlauf; if(m.wo==='ergebnis'){ idx=m.idx; ergebnis(); zeige('ergebnis'); } else frage(m.idx); } }catch(e){}
+try{ let m=JSON.parse(localStorage.getItem('check18')||'null'); if(m&&Date.now()-m.zeit>864e5){ localStorage.removeItem('check18'); m=null; } if(m){ Object.assign(antw,m.antw); waehleFragen(); verlauf=m.verlauf; if(m.wo==='ergebnis'){ idx=m.idx; ergebnis(); zeige('ergebnis'); } else frage(m.idx); } }catch(e){}
 addEventListener('keydown',e=>{ if(e.key==='Escape') $('lpHinter').classList.remove('auf'); });
 
 
