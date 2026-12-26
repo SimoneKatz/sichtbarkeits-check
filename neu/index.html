@@ -245,6 +245,7 @@ body.auf-start main{background:var(--rosa);min-height:calc(100svh - 30px - 64px 
 /* Fußzeile ist 29px höher, Startseite soll trotzdem ohne Scrollen passen */
 body.auf-start main{min-height:calc(100svh - 30px - 64px - 77px)} @media(max-height:700px),(min-width:600px) and (max-height:860px){body.auf-start main{min-height:calc(100svh - 30px - 54px - 77px)}} @media(max-width:340px){.fuss .recht{margin-top:2px;padding:4px 8px}}
 .warum.mach{font-weight:700;color:var(--dunkel,#1A1A2E)}
+@media(pointer:coarse){body.tippt #weiterZeile{position:static;margin-top:0;padding:16px 0 90px;background:none}}
 </style>
 </head>
 <body class="auf-start">
@@ -296,7 +297,7 @@ body.auf-start main{min-height:calc(100svh - 30px - 64px - 77px)} @media(max-hei
       <p class="rueckweg" id="rueckweg" hidden>Danach einfach mit <b>←</b> zurück, dann geht es genau hier weiter.</p>
       <div class="kacheln" id="kacheln"></div>
       <div class="eigen-zeile" id="eigenZeile" hidden><input id="eigenWort" placeholder="z. B. verspielt, klar, mystisch" maxlength="40"></div>
-      <div class="eigen-zeile" id="feldZeile" hidden><input id="feldWort" maxlength="60"></div>
+      <div class="eigen-zeile" id="feldZeile" hidden><input id="feldWort" maxlength="60" autocomplete="off" enterkeyhint="next"></div>
       <div class="weiter-zeile unten" id="weiterZeile" hidden><button class="btn" id="weiter" disabled>Weiter →</button></div>
     </div>
   </section>
@@ -398,9 +399,9 @@ function frage(i){
   box.classList.toggle('viele',opt.length>5); box.classList.toggle('eins',!!(f.detail||f.trenner));
   if(f.detail && antw[f.k] && (!f.detail.nur||f.detail.nur.includes(antw[f.k]))){ const sel=[...box.children].find(x=>x.classList.contains('gewaehlt'));
     sel.classList.add('mit-detail'); const d=document.createElement('div'); d.className='eigen-zeile detail-box';
-    d.innerHTML='<label for="detailWort" class="detail-label">'+f.detail.label+'</label><input id="detailWort" placeholder="'+(typeof f.detail.ph==='object'?(f.detail.ph[antw[f.k]]||''):f.detail.ph)+'" maxlength="60">';
+    d.innerHTML='<label for="detailWort" class="detail-label">'+f.detail.label+'</label><input id="detailWort" autocomplete="off" enterkeyhint="next" placeholder="'+(typeof f.detail.ph==='object'?(f.detail.ph[antw[f.k]]||''):f.detail.ph)+'" maxlength="60">';
     sel.after(d); const inp=d.querySelector('input'); inp.value=antw[f.k+'Detail']||'';
-    inp.oninput=()=>{ antw[f.k+'Detail']=inp.value; pruefeWeiter(f); }; setTimeout(()=>inp.focus(),60); }
+    inp.oninput=()=>{ antw[f.k+'Detail']=inp.value; pruefeWeiter(f); }; inp.onkeydown=e=>{ if(e.key==='Enter' && !$('weiter').disabled) weiter(); }; setTimeout(()=>inp.focus(),60); }
   $('feldZeile').hidden=!f.feld; if(f.feld){ $('feldWort').placeholder=f.feld.ph; $('feldWort').value=antw[f.k]||''; setTimeout(()=>$('feldWort').focus(),60); }
   $('weiterZeile').hidden=!(f.multi||f.detail||f.feld);
   const mitEigen=f.eigen && (antw[f.k]||[]).includes(f.eigen);
@@ -532,6 +533,9 @@ $('weiter').onclick=weiter;
 $('feldWort').oninput=()=>{ antw[FRAGEN[idx].k]=$('feldWort').value; pruefeWeiter(FRAGEN[idx]); };
 $('feldWort').onkeydown=e=>{ if(e.key==='Enter' && !$('weiter').disabled) weiter(); };
 $('eigenWort').oninput=()=>{ antw[FRAGEN[idx].k+'Eigen']=$('eigenWort').value; pruefeWeiter(FRAGEN[idx]); };
+/* beim Tippen: Knopf unter das Feld, kurz verzoegert zurueck, damit der Tipp auf „Weiter“ sicher trifft */
+addEventListener('focusin',e=>{ if(e.target.matches('input')) document.body.classList.add('tippt'); });
+addEventListener('focusout',()=>setTimeout(()=>{ if(!(document.activeElement&&document.activeElement.matches('input'))) document.body.classList.remove('tippt'); },400));
 $('markeStart').onclick=()=>zeige('start');
 $('zurueck').onclick=()=>{
   if($('ergebnis').classList.contains('active')) { frage(FRAGEN.length-1); verlauf.pop(); return; }
