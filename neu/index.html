@@ -244,6 +244,7 @@ body.auf-start main{background:var(--rosa);min-height:calc(100svh - 30px - 64px 
 .fuss .recht{display:block;margin-top:6px;padding:6px 10px;font-size:13px;color:inherit;text-decoration:underline;text-underline-offset:3px}
 /* Fußzeile ist 29px höher, Startseite soll trotzdem ohne Scrollen passen */
 body.auf-start main{min-height:calc(100svh - 30px - 64px - 77px)} @media(max-height:700px),(min-width:600px) and (max-height:860px){body.auf-start main{min-height:calc(100svh - 30px - 54px - 77px)}} @media(max-width:340px){.fuss .recht{margin-top:2px;padding:4px 8px}}
+.warum.mach{font-weight:700;color:var(--dunkel,#1A1A2E)}
 </style>
 </head>
 <body class="auf-start">
@@ -457,7 +458,7 @@ function schrauben(){
     if(!b.includes('Was ich mache')) w.push([`${da} sieht man nicht gleich, was du machst.`,`Schreib „${L}“ ganz oben ${wo}`,'Kurz und klar, ohne Fachwörter drumherum.','Deine Wunschkundin merkt auf den ersten Blick: Hier bin ich richtig.']);
     if(!b.includes(S?'Einen Termin-Knopf':'Einen Buchungslink')) w.push(S?['Auf deiner Website fehlt oben ein Termin-Knopf.','Setz einen Termin-Knopf ganz oben auf deine Website','Er führt direkt zu deinem Buchungslink oder zu deiner Telefonnummer.','Deine Wunschkundin kann sich gleich melden, auch abends um zehn.']
       :['Bei Instagram findet sie keinen Buchungslink.','Setz deinen Buchungslink ganz oben in dein Instagram-Profil','Hast du keinen? Dann nimm deine Telefonnummer.','Deine Wunschkundin kann sich gleich melden, auch abends um zehn.']);
-    if(!S&&!b.includes('Neue Posts')) w.push(['Dein letzter Post ist schon über zwei Wochen her.','Ein Foto, ein Satz, fertig!','Das geht sogar zwischen zwei Terminen. Such dir eins aus und schreib den Satz einfach ab:\n• Dein Raum am Morgen: „Gleich kommt meine erste Kundin, ich freu mich schon!“\n• Deine Hände bei der Arbeit: „Das ist mein liebster Moment bei jedem Termin.“\n• Dein Lieblingsprodukt: „Ohne das hier geht bei mir gar nichts.“','So sieht deine Wunschkundin sofort: Bei dir brennt Licht😊']);
+    if(!S&&!b.includes('Neue Posts')) w.push(['Dein letzter Post ist schon über zwei Wochen her.','Ein Foto, ein Satz, fertig!','Das geht sogar zwischen zwei Terminen. Such dir eins aus und schreib den Satz einfach ab:\n• Dein Raum am Morgen: „Gleich kommt meine erste Kundin, ich freu mich schon!“\n• Deine Hände bei der Arbeit: „Das ist mein liebster Moment bei jedem Termin.“\n• Dein Lieblingsprodukt: „Ohne das hier geht bei mir gar nichts.“','So sieht deine Wunschkundin sofort: Bei dir brennt Licht😊\nMach dein Foto am besten gleich und verlink mich: @simone_k_a_t_z. Dann schau ich bei dir vorbei🌸']);
     if(!b.includes('Mich selbst')) w.push([S?'Auf deiner Website bist du nicht gleich zu sehen.':'Auf deinem Profilbild bist du nicht zu sehen.',S?'Zeig dich ganz oben auf deiner Website':'Zeig dein Gesicht auf deinem Instagram-Profilbild','Ein freundliches Foto, auf dem du gut zu erkennen bist.','Deine Wunschkundin kommt ja wegen dir und möchte dich auch sehen😊']);
     if(!b.includes('Meinen Ort')) w.push([`${da} sieht man nicht gleich, wo du bist.`,`Schreib „${O}“ ganz oben ${wo}`,'Der Ort oder Stadtteil reicht schon.','Deine Wunschkundin sieht sofort, ob du in ihrer Nähe bist.']);
     if(!S) w.push(['','Pinne drei Posts ganz oben in deinem Profil an','Einen über dich, einen mit deiner Arbeit und einen, der zeigt, wie man bei dir einen Termin bucht.','Deine Wunschkundin schaut sich oft mehrere Profile an. Bei dir sieht sie sofort, wer sie behandelt und wie du arbeitest.']);
@@ -498,7 +499,7 @@ function ergebnis(){
   const l=schrauben();
   $('ergWie').textContent=kein?'Wo das geht? Direkt bei Google: Such nach „Google Unternehmensprofil“, so heißt dein Eintrag dort.':'Wo das geht? Direkt bei Google: Melde dich mit deinem Google-Konto an, such den Namen deines Business und tipp auf „Profil bearbeiten“.';
   $('ergWie').hidden=!l.some(x=>x[4]);
-  $('ergListe').innerHTML=l.map((s,i)=>`<div class="schraube"><span class="nr">${i+1}</span><div>${s[0]?`<p class="weh">${esc(s[0])}</p>`:''}<h3>${esc(s[1])}</h3>${s[2].split('\n').map(z=>`<p class="so${z[0]==='•'?' idee':''}">${esc(z.replace('• ',''))}</p>`).join('')}<p class="warum">${esc(s[3])}</p></div></div>`).join('');
+  $('ergListe').innerHTML=l.map((s,i)=>`<div class="schraube"><span class="nr">${i+1}</span><div>${s[0]?`<p class="weh">${esc(s[0])}</p>`:''}<h3>${esc(s[1])}</h3>${s[2].split('\n').map(z=>`<p class="so${z[0]==='•'?' idee':''}">${esc(z.replace('• ',''))}</p>`).join('')}${s[3].split('\n').map((z,n)=>`<p class="warum${n?' mach':''}">${esc(z)}</p>`).join('')}</div></div>`).join('');
   const [titel,text,knoepfe]=SCHLUSS[fall()];
   $('wegTitel').innerHTML=titel;
   $('wegText').textContent=text;
