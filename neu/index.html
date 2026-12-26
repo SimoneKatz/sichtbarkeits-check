@@ -314,7 +314,7 @@ body.auf-start main{min-height:calc(100svh - 30px - 64px - 77px)} @media(max-hei
         <p id="wegText"></p>
         <div id="wege"></div>
         <p class="drauf">Tipp einfach drauf, dann schick ich dir alle Infos dazu.</p>
-        <p class="datenschutz">Deine Antworten siehst nur du, bis du mir schreibst.</p>
+        <p class="datenschutz">WhatsApp geht auf und die Nachricht an mich ist schon fertig. Dein Ergebnis sehe ich erst, wenn du sie abschickst.</p>
       </div>
       <button class="neu" id="neu" type="button">Check neu starten</button>
     </div>
@@ -362,7 +362,7 @@ const ALLE=[
   opt:[['','Mich selbst',''],['','Was ich mache',''],['','Meinen Ort',''],['','Einen Termin-Knopf',''],['',NICHTS,'']]},
  {k:'blick', multi:true, blase:'Zum Schluss dein erster Eindruck.', nurMit:false, solo:[NICHTS,KEINI],
   text:'Was zeigt dein Instagram?', hinweis:'Schau dein Profil mit den Augen deiner Wunschkundin an. Wähl alles, was du siehst.', mark:'alles, was du siehst',
-  opt:[['','Mich selbst','Auf dem Profilbild'],['','Was ich mache',''],['','Meinen Ort',''],['','Den Weg zum Termin','Link oder Telefonnummer'],['','Neue Posts','Aus den letzten zwei Wochen'],['',NICHTS,''],['',KEINI,'']]}
+  opt:[['','Mich selbst','Auf dem Profilbild'],['','Was ich mache',''],['','Meinen Ort',''],['','Einen Buchungslink','Oder deine Telefonnummer'],['','Neue Posts','Aus den letzten zwei Wochen'],['',NICHTS,''],['',KEINI,'']]}
 ];
 const wert=x=>typeof x==='function'?x():x;
 let FRAGEN=[];
@@ -447,7 +447,7 @@ function schrauben(){
     if(!e.includes('Meine Leistungen')) g.push(['In deinem Google-Eintrag fehlen deine Leistungen.',`Schreib „${L}“ als Leistung in deinen Google-Eintrag`,'Trag am besten gleich alles ein, was du anbietest.','Deine Wunschkundin sucht genau danach. So weiß auch Google, dass sie bei dir richtig ist.',1]);
     if(S&&!e.includes('Link zu meiner Website')) g.push(['In deinem Google-Eintrag fehlt der Link zu deiner Website.','Verlink deine Website in deinem Google-Eintrag','Kopier die Adresse deiner Website und setz sie dort ein.','Deine Wunschkundin tippt einmal drauf und lernt dich gleich richtig kennen.',1]);
     if(!e.includes('Fotos meiner Arbeit')) g.push(['In deinem Google-Eintrag fehlen Fotos von deiner Arbeit.','Lade fünf Lieblingsfotos in deinen Google-Eintrag','Von deinem Raum, von deiner Arbeit und natürlich von dir.','Deine Wunschkundin kann sich schon vor dem ersten Termin vorstellen, wie es bei dir ist.',1]);
-    if(!e.includes('Neue Bewertungen')) g.push(['Bei Google fehlen neue Bewertungen.','Bitte eine Stammkundin um eine Google-Bewertung','Am besten direkt nach dem Termin, wenn sie noch übers ganze Gesicht strahlt😊','Deine Wunschkundin war noch nie bei dir. Schwärmt eine andere Kundin von dir, traut sie sich viel leichter.']);
+    if(!e.includes('Neue Bewertungen')) g.push(['Bei Google fehlen neue Bewertungen.','Bitte eine Stammkundin um eine Google-Bewertung','Frag sie nach dem Termin, ob du ihr deinen Google-Link per WhatsApp schicken darfst. Am besten, wenn sie noch übers ganze Gesicht strahlt😊','Deine Wunschkundin war noch nie bei dir. Schwärmt eine andere Kundin von dir, traut sie sich viel leichter.']);
     if(!e.includes('Aktuelle Öffnungszeiten')) g.push(['Bei Google fehlen deine aktuellen Öffnungszeiten.','Trag deine Öffnungszeiten bei Google ein','Denk auch an deinen Urlaub und die Feiertage.','Deine Wunschkundin weiß dann genau, wann du für sie da bist.',1]);
   }
   if(!kein&&!g.length&&!top) g.push(['Bei Google stehst du noch nicht unter den ersten drei.','Bitte drei Stammkundinnen um eine Google-Bewertung','Schick ihnen einfach den Link zu deinem Google-Eintrag.','Bewertungen zählen mit, wenn Google entscheidet, wen deine Wunschkundin zuerst sieht.']);
@@ -455,12 +455,12 @@ function schrauben(){
   if(!S&&keinI) w.push(['','Schreib in drei Sätzen auf, wer du bist','Wer bist du, was machst du und warum machst du es so gerne?','Deine Wunschkundin lernt dich so schon ein bisschen kennen. Diese drei Sätze kannst du überall zeigen, auch auf deinem Flyer.']);
   else {
     if(!b.includes('Was ich mache')) w.push([`${da} sieht man nicht gleich, was du machst.`,`Schreib „${L}“ ganz oben ${wo}`,'Kurz und klar, ohne Fachwörter drumherum.','Deine Wunschkundin merkt auf den ersten Blick: Hier bin ich richtig.']);
-    if(!b.includes(S?'Einen Termin-Knopf':'Den Weg zum Termin')) w.push(S?['Auf deiner Website fehlt oben der Weg zum Termin.','Setz einen Termin-Knopf ganz oben auf deine Website','Er führt direkt zu deinem Buchungslink oder zu deiner Telefonnummer.','Deine Wunschkundin kann sich gleich melden, auch abends um zehn.']
-      :['In deinem Instagram-Profil fehlt der Weg zum Termin.','Setz den Weg zum Termin ganz oben in dein Instagram-Profil','Dein Buchungslink oder deine Telefonnummer, beides passt.','Deine Wunschkundin kann sich gleich melden, auch abends um zehn.']);
-    if(!S&&!b.includes('Neue Posts')) w.push(['In den letzten zwei Wochen gab es bei dir keinen neuen Post.','Bereite vier Posts auf einmal vor','Hier sind gleich vier Ideen:\n• Ein Ergebnis, auf das du stolz bist, und was deine Kundin dazu gesagt hat\n• Die Frage, die du am häufigsten hörst, mit deiner Antwort\n• Warum du deine Arbeit so liebst\n• Dein Raum, kurz bevor die erste Kundin kommt\nPlane sie gleich in Instagram ein, dann gehen sie von allein raus.','Deine Wunschkundin sieht so nicht nur schöne Ergebnisse. Sie lernt auch die Frau dahinter kennen😊']);
+    if(!b.includes(S?'Einen Termin-Knopf':'Einen Buchungslink')) w.push(S?['Auf deiner Website fehlt oben ein Termin-Knopf.','Setz einen Termin-Knopf ganz oben auf deine Website','Er führt direkt zu deinem Buchungslink oder zu deiner Telefonnummer.','Deine Wunschkundin kann sich gleich melden, auch abends um zehn.']
+      :['Bei Instagram findet sie keinen Buchungslink.','Setz deinen Buchungslink ganz oben in dein Instagram-Profil','Hast du keinen? Dann nimm deine Telefonnummer.','Deine Wunschkundin kann sich gleich melden, auch abends um zehn.']);
+    if(!S&&!b.includes('Neue Posts')) w.push(['Dein letzter Post ist schon über zwei Wochen her.','Einmal hinsetzen, vier Wochen Ruhe','Diese vier Posts kannst du heute noch vorbereiten:\n• Dein schönstes Ergebnis und der Satz, den deine Kundin vor dem Spiegel gesagt hat\n• Die Frage, die du gefühlt jeden Tag hörst, mit deiner Antwort\n• Der Moment, in dem du wusstest: Genau das will ich machen\n• Dein Raum, kurz bevor die erste Kundin kommt\nPlan sie gleich in Instagram ein, jede Woche einen. Dann gehen sie von allein raus.','Schöne Ergebnisse zeigen viele. Dich gibt es nur einmal😊']);
     if(!b.includes('Mich selbst')) w.push([S?'Auf deiner Website bist du nicht gleich zu sehen.':'Auf deinem Profilbild bist du nicht zu sehen.',S?'Zeig dich ganz oben auf deiner Website':'Zeig dein Gesicht auf deinem Instagram-Profilbild','Ein freundliches Foto, auf dem du gut zu erkennen bist.','Deine Wunschkundin kommt ja wegen dir und möchte dich auch sehen😊']);
     if(!b.includes('Meinen Ort')) w.push([`${da} sieht man nicht gleich, wo du bist.`,`Schreib „${O}“ ganz oben ${wo}`,'Der Ort oder Stadtteil reicht schon.','Deine Wunschkundin sieht sofort, ob du in ihrer Nähe bist.']);
-    if(!S) w.push(['','Pinne drei Posts ganz oben in deinem Profil an','Einen über dich, einen mit deiner Arbeit und einen mit dem Weg zum Termin.','Deine Wunschkundin schaut sich oft mehrere Profile an. Bei dir sieht sie sofort, wer sie behandelt und wie du arbeitest.']);
+    if(!S) w.push(['','Pinne drei Posts ganz oben in deinem Profil an','Einen über dich, einen mit deiner Arbeit und einen, der zeigt, wie man bei dir einen Termin bucht.','Deine Wunschkundin schaut sich oft mehrere Profile an. Bei dir sieht sie sofort, wer sie behandelt und wie du arbeitest.']);
   }
   const plus=[
     ['','Lass deine Kundinnen erzählen','Frag eine Stammkundin, warum sie gerne zu dir kommt. '+(keinI?'Schreib dir ihre Worte gleich auf.':'Wenn sie einverstanden ist, mach aus ihrer Antwort einen Post.'),'Über sich selbst schwärmen ist gar nicht so leicht. Deine Stammkundin macht das gerne für dich😊'],
@@ -490,7 +490,7 @@ const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&qu
 function ergebnis(){
   const kein=(antw.eintrag||[]).includes(KEIN), oben=!kein&&antw.platz==='Unter den ersten drei', n=gutes();
   const da=[...(antw.eintrag||[]).map(x=>({'Fotos meiner Arbeit':'die Fotos bei Google','Meine Leistungen':'deine Leistungen bei Google','Aktuelle Öffnungszeiten':'deine Öffnungszeiten','Neue Bewertungen':'deine Bewertungen','Link zu meiner Website':'der Link zu deiner Website'})[x]),
-    ...(antw.blick||[]).map(x=>({'Mich selbst':'dein Gesicht','Was ich mache':'was du machst','Meinen Ort':'dein Ort','Einen Termin-Knopf':'dein Termin-Knopf','Den Weg zum Termin':'der Weg zum Termin','Neue Posts':'deine neuen Posts'})[x])].filter(Boolean);
+    ...(antw.blick||[]).map(x=>({'Mich selbst':'dein Gesicht','Was ich mache':'was du machst','Meinen Ort':'dein Ort','Einen Termin-Knopf':'dein Termin-Knopf','Einen Buchungslink':'dein Buchungslink','Neue Posts':'deine neuen Posts'})[x])].filter(Boolean);
   const liste=l=>gross(l.length<2?l[0]:l.slice(0,-1).join(', ')+' und '+l[l.length-1]);
   $('ergFuer').textContent=`${leistung()} · ${ort()}`;
   $('ergGut').innerHTML=oben?'<b>Richtig stark:</b> Bei Google bist du schon unter den ersten drei!'
