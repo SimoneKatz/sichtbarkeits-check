@@ -292,7 +292,7 @@ body.auf-start main{min-height:calc(100svh - 30px - 64px - 77px)} @media(max-hei
       <h2 class="frage" id="frageText"></h2>
       <p class="hinweis" id="frageHinweis"></p>
       <a class="schau" id="schau" href="#" hidden></a>
-      <p class="rueckweg" id="rueckweg" hidden>Danach einfach mit <b>←</b> zurück. Du landest wieder genau hier.</p>
+      <p class="rueckweg" id="rueckweg" hidden>Danach einfach mit <b>←</b> zurück, dann geht es genau hier weiter.</p>
       <div class="kacheln" id="kacheln"></div>
       <div class="eigen-zeile" id="eigenZeile" hidden><input id="eigenWort" placeholder="z. B. verspielt, klar, mystisch" maxlength="40"></div>
       <div class="eigen-zeile" id="feldZeile" hidden><input id="feldWort" maxlength="60"></div>
@@ -525,7 +525,7 @@ $('neu').onclick=()=>{ Object.keys(antw).forEach(k=>delete antw[k]); verlauf=[];
 let weg=false;
 $('schau').onclick=()=>{ merke('frage'); weg=true; try{ localStorage.setItem('check12weg','1'); }catch(e){} };
 function wiederDa(){ let w=weg; try{ w=w||localStorage.getItem('check12weg')==='1'; localStorage.removeItem('check12weg'); }catch(e){} weg=false;
-  if(w&&$('frage').classList.contains('active')) $('blase').textContent='Da bist du ja wieder! Was hast du gesehen?'; }
+  if(w&&$('frage').classList.contains('active')) $('blase').textContent='Schön, dass du wieder da bist! Was hast du gesehen?'; }
 addEventListener('pageshow',wiederDa); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) wiederDa(); });
 $('weiter').onclick=weiter;
 $('feldWort').oninput=()=>{ antw[FRAGEN[idx].k]=$('feldWort').value; pruefeWeiter(FRAGEN[idx]); };
