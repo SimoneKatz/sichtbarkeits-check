@@ -187,6 +187,9 @@ main{min-height:calc(100vh - 26px - 64px);min-height:calc(100svh - 26px - 64px)}
 /* Selbst-Check 23.12.2026 */
 .schau{display:flex;width:100%;margin:0 0 18px;background:#fff;color:var(--pink);border:2.5px solid var(--pink);border-radius:14px;padding:14px 16px;font-weight:800;font-size:16px;text-align:center;text-decoration:none;justify-content:center;cursor:pointer}
 .schau[hidden]{display:none}
+.schau:not([hidden]){margin-bottom:8px}
+.rueckweg{margin:0 0 18px;font-size:15px;line-height:1.4;text-align:center}
+.rueckweg b{color:var(--pink)}
 .gut{background:var(--rosa);border-radius:var(--r);padding:14px 16px;margin:0 0 18px;font-size:15.5px;line-height:1.45}
 .gut b{color:var(--pink)}
 .schraube{background:#fff;border-radius:var(--r);box-shadow:var(--schatten);border-top:5px solid var(--pink);padding:18px 16px;margin:0 0 16px;display:flex;gap:14px}
@@ -288,7 +291,8 @@ body.auf-start main{min-height:calc(100svh - 30px - 64px - 77px)} @media(max-hei
       <div class="blase-zeile"><img src="simone.jpg" alt=""><div class="blase" id="blase"></div></div>
       <h2 class="frage" id="frageText"></h2>
       <p class="hinweis" id="frageHinweis"></p>
-      <a class="schau" id="schau" href="#" target="_blank" rel="noopener" hidden></a>
+      <a class="schau" id="schau" href="#" hidden></a>
+      <p class="rueckweg" id="rueckweg" hidden>Danach einfach mit <b>←</b> zurück. Du landest wieder genau hier.</p>
       <div class="kacheln" id="kacheln"></div>
       <div class="eigen-zeile" id="eigenZeile" hidden><input id="eigenWort" placeholder="z. B. verspielt, klar, mystisch" maxlength="40"></div>
       <div class="eigen-zeile" id="feldZeile" hidden><input id="feldWort" maxlength="60"></div>
@@ -364,7 +368,7 @@ const wert=x=>typeof x==='function'?x():x;
 let FRAGEN=[];
 function waehleFragen(){ FRAGEN=ALLE.filter(f=>f.nurMit===undefined||f.nurMit===mitSeite()); }
 const antw={}; let idx=0; let verlauf=[]; waehleFragen();
-function merke(wo){ try{ sessionStorage.setItem('check11',JSON.stringify({antw,idx,verlauf,wo})); }catch(e){} }
+function merke(wo){ try{ localStorage.setItem('check12',JSON.stringify({antw,idx,verlauf,wo,zeit:Date.now()})); }catch(e){} }
 
 function zeige(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
@@ -376,7 +380,7 @@ function zeige(id){
 }
 function frage(i){
   waehleFragen(); idx=i; const f=FRAGEN[i]; const hin=wert(f.hinweis), opt=wert(f.opt);
-  const s=f.schau&&f.schau(); $('schau').hidden=!s; if(s){ $('schau').textContent=s[0]; $('schau').href=s[1]; }
+  const s=f.schau&&f.schau(); $('schau').hidden=!s; $('rueckweg').hidden=!s; if(s){ $('schau').textContent=s[0]; $('schau').href=s[1]; }
   $('fortText').textContent=`Frage ${i+1} von ${FRAGEN.length}`;
   $('fortBalken').style.width=((i+1)/FRAGEN.length*100)+'%';
   $('blase').textContent=f.blase; $('frageText').textContent=f.text; $('frageHinweis').textContent=hin; $('frageHinweis').classList.toggle('pflicht',!!(f.min||f.mark)); if(f.mark) $('frageHinweis').innerHTML=hin.replace(f.mark,'<span class="marker">'+f.mark+'</span>');
@@ -517,8 +521,12 @@ function istLaptop(){ return matchMedia('(hover: hover) and (pointer: fine)').ma
 
 /* Ereignisse */
 $('los').onclick=()=>{ verlauf=[]; frage(0); };
-$('neu').onclick=()=>{ Object.keys(antw).forEach(k=>delete antw[k]); verlauf=[]; try{ sessionStorage.removeItem('check11'); }catch(e){} zeige('start'); };
-$('schau').onclick=()=>merke('frage');
+$('neu').onclick=()=>{ Object.keys(antw).forEach(k=>delete antw[k]); verlauf=[]; try{ localStorage.removeItem('check12'); }catch(e){} zeige('start'); };
+let weg=false;
+$('schau').onclick=()=>{ merke('frage'); weg=true; try{ localStorage.setItem('check12weg','1'); }catch(e){} };
+function wiederDa(){ let w=weg; try{ w=w||localStorage.getItem('check12weg')==='1'; localStorage.removeItem('check12weg'); }catch(e){} weg=false;
+  if(w&&$('frage').classList.contains('active')) $('blase').textContent='Da bist du ja wieder! Was hast du gesehen?'; }
+addEventListener('pageshow',wiederDa); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) wiederDa(); });
 $('weiter').onclick=weiter;
 $('feldWort').oninput=()=>{ antw[FRAGEN[idx].k]=$('feldWort').value; pruefeWeiter(FRAGEN[idx]); };
 $('feldWort').onkeydown=e=>{ if(e.key==='Enter' && !$('weiter').disabled) weiter(); };
@@ -531,7 +539,7 @@ $('zurueck').onclick=()=>{
 $('lpZu').onclick=()=>$('lpHinter').classList.remove('auf');
 $('lpHinter').onclick=e=>{ if(e.target.id==='lpHinter') $('lpHinter').classList.remove('auf'); };
 /* Kommt sie aus Google zurück und das Handy hat neu geladen, geht es an derselben Stelle weiter */
-try{ const m=JSON.parse(sessionStorage.getItem('check11')||'null'); if(m){ Object.assign(antw,m.antw); waehleFragen(); verlauf=m.verlauf; if(m.wo==='ergebnis'){ idx=m.idx; ergebnis(); zeige('ergebnis'); } else frage(m.idx); } }catch(e){}
+try{ let m=JSON.parse(localStorage.getItem('check12')||'null'); if(m&&Date.now()-m.zeit>864e5){ localStorage.removeItem('check12'); m=null; } if(m){ Object.assign(antw,m.antw); waehleFragen(); verlauf=m.verlauf; if(m.wo==='ergebnis'){ idx=m.idx; ergebnis(); zeige('ergebnis'); } else frage(m.idx); } }catch(e){}
 addEventListener('keydown',e=>{ if(e.key==='Escape') $('lpHinter').classList.remove('auf'); });
 
 
