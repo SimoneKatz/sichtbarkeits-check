@@ -288,9 +288,19 @@ body.auf-start main{min-height:calc(100svh - 30px - 64px - 77px)} @media(max-hei
 .tp .los{display:block;width:100%;background:var(--lime);color:var(--dark);border:2px solid var(--dark);border-radius:14px;font:800 17px 'DM Sans',system-ui,sans-serif;text-align:center;text-decoration:none;padding:12px;cursor:pointer}
 .tp .wa{display:block;width:100%;background:none;border:0;color:inherit;font:inherit;font-size:14px;line-height:1.4;text-align:center;text-decoration:underline;padding:8px;margin-top:8px;cursor:pointer}
 #ergListe{scroll-margin-top:16px}
+/* v25 */
+#frage .detail-box #weiterZeile{margin-top:12px;padding:0;background:none}
+.mehr summary{display:flex;justify-content:space-between;background:var(--rosa);border-radius:12px;padding:8px 10px 8px 14px;margin-top:12px;text-decoration:none;font-weight:800}
+.mehr summary::after{content:'';width:28px;height:28px;border:0;border-radius:50%;flex:none;transform:none;background:var(--pink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E") center/68% no-repeat}
+.mehr[open] summary::after{transform:rotate(180deg)}
+.schraube .mehr .tu{margin-top:10px}
+.btn.hinter{visibility:hidden}
+.randoben{display:none}
+@media(pointer:coarse){body.tastet{padding-bottom:50vh}.randoben{display:block;position:fixed;top:0;left:0;right:0;height:6px;background:#1A1A2E;z-index:50}}
 </style>
 </head>
 <body class="auf-start">
+<div class="randoben" aria-hidden="true"></div>
 
 
 <div class="lp-hinter" id="lpHinter">
@@ -352,9 +362,9 @@ body.auf-start main{min-height:calc(100svh - 30px - 64px - 77px)} @media(max-hei
       <p class="hinweis">Nur noch dein Vorname und deine E-Mail, dann zeig ich dir, wo bei dir noch richtig was geht.</p>
       <form id="mailForm" novalidate>
       <label class="ml" for="vorname">Dein Vorname</label>
-      <input class="mf" id="vorname" type="text" autocomplete="given-name" placeholder="z. B. Sandra" maxlength="40">
+      <input class="mf" id="vorname" enterkeyhint="next" type="text" autocomplete="given-name" placeholder="z. B. Sandra" maxlength="40">
       <label class="ml" for="mailAdr">Deine E-Mail-Adresse</label>
-      <input class="mf" id="mailAdr" type="email" autocomplete="email" inputmode="email" placeholder="name@beispiel.de" maxlength="120">
+      <input class="mf" id="mailAdr" enterkeyhint="go" type="email" autocomplete="email" inputmode="email" placeholder="name@beispiel.de" maxlength="120">
       <label class="mh"><input type="checkbox" id="mailOk"><span>Ja, schick mir auch deine besten Ideen und Angebote per E-Mail, wie ich online besser gefunden werde. Abmelden kann ich mich jederzeit. <a href="impressum.html#datenschutz" target="_blank" rel="noopener">Datenschutz</a></span></label>
       <button class="btn" id="mailLos" disabled>Ich will’s wissen! →</button>
       </form>
@@ -437,7 +447,7 @@ const wert=x=>typeof x==='function'?x():x;
 let FRAGEN=[];
 function waehleFragen(){ FRAGEN=ALLE.filter(f=>f.nurMit===undefined||f.nurMit===mitSeite()); }
 const antw={}; let idx=0; let verlauf=[]; waehleFragen();
-function merke(wo){ try{ localStorage.setItem('check24',JSON.stringify({antw,idx,verlauf,wo,zeit:Date.now()})); }catch(e){} }
+function merke(wo){ try{ localStorage.setItem('check25',JSON.stringify({antw,idx,verlauf,wo,zeit:Date.now()})); }catch(e){} }
 
 function zeige(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
@@ -453,7 +463,7 @@ function frage(i){
   $('fortText').textContent=`Frage ${i+1} von ${FRAGEN.length}`;
   $('fortBalken').style.width=((i+1)/FRAGEN.length*100)+'%';
   $('blase').textContent=f.blase; $('frageText').textContent=f.text; $('frageHinweis').textContent=hin; $('frageHinweis').classList.toggle('pflicht',!!(f.min||f.mark)); if(f.mark) $('frageHinweis').innerHTML=hin.replace(f.mark,'<span class="marker">'+f.mark+'</span>');
-  const box=$('kacheln'); box.innerHTML='';
+  $('feldZeile').after($('weiterZeile')); const box=$('kacheln'); box.innerHTML='';
   opt.forEach(([ic,t,s])=>{
     const b=document.createElement('button'); b.type='button'; b.className='kachel';
     const gew = f.multi ? (antw[f.k]||[]).includes(t) : antw[f.k]===t;
@@ -467,7 +477,7 @@ function frage(i){
   if(f.detail && antw[f.k] && (!f.detail.nur||f.detail.nur.includes(antw[f.k]))){ const sel=[...box.children].find(x=>x.classList.contains('gewaehlt'));
     sel.classList.add('mit-detail'); const d=document.createElement('div'); d.className='eigen-zeile detail-box';
     d.innerHTML='<label for="detailWort" class="detail-label">'+f.detail.label+'</label><input id="detailWort" autocomplete="off" enterkeyhint="next" placeholder="'+(typeof f.detail.ph==='object'?(f.detail.ph[antw[f.k]]||''):f.detail.ph)+'" maxlength="60">';
-    sel.after(d); const inp=d.querySelector('input'); inp.value=antw[f.k+'Detail']||'';
+    sel.after(d); d.appendChild($('weiterZeile')); const inp=d.querySelector('input'); inp.value=antw[f.k+'Detail']||'';
     inp.oninput=()=>{ antw[f.k+'Detail']=inp.value; pruefeWeiter(f); }; inp.onkeydown=e=>{ if(e.key==='Enter' && !$('weiter').disabled) weiter(); }; setTimeout(()=>inp.focus(),60); }
   $('feldZeile').hidden=!f.feld; if(f.feld){ $('feldWort').placeholder=f.feld.ph; $('feldWort').value=antw[f.k]||''; setTimeout(()=>$('feldWort').focus(),60); }
   $('weiterZeile').hidden=!(f.multi||f.detail||f.feld);
@@ -591,7 +601,7 @@ $('infoSeite').onclick=()=>{ if(ZIEL.website==='whatsapp') whatsapp('Persönlich
 $('unsicher').onclick=()=>whatsapp('Sichtbarkeits-Check','ich bin noch unsicher, was zu mir passt.');
 /* Ereignisse */
 $('los').onclick=()=>{ verlauf=[]; frage(0); };
-$('neu').onclick=()=>{ Object.keys(antw).forEach(k=>delete antw[k]); verlauf=[]; try{ localStorage.removeItem('check24'); }catch(e){} $('mailForm').reset(); zeige('start'); };
+$('neu').onclick=()=>{ Object.keys(antw).forEach(k=>delete antw[k]); verlauf=[]; try{ localStorage.removeItem('check25'); }catch(e){} $('mailForm').reset(); zeige('start'); };
 let weg=false;
 $('schau').onclick=()=>{ merke('frage'); weg=true; try{ localStorage.setItem('check12weg','1'); }catch(e){} };
 function wiederDa(){ let w=weg; try{ w=w||localStorage.getItem('check12weg')==='1'; localStorage.removeItem('check12weg'); }catch(e){} weg=false;
@@ -604,6 +614,18 @@ $('eigenWort').oninput=()=>{ antw[FRAGEN[idx].k+'Eigen']=$('eigenWort').value; p
 /* beim Tippen: Knopf unter das Feld, kurz verzoegert zurueck, damit der Tipp auf „Weiter“ sicher trifft */
 addEventListener('focusin',e=>{ if(e.target.matches('input')) document.body.classList.add('tippt'); });
 addEventListener('focusout',()=>setTimeout(()=>{ if(!(document.activeElement&&document.activeElement.matches('input'))) document.body.classList.remove('tippt'); },400));
+/* v25: Tastatur offen: Feld UND Knopf ins sichtbare Stueck schieben. Passt der Knopf nicht hin, bleibt er unsichtbar, damit nichts Gruenes durch die Tastatur schimmert (Simone 1.1.2027) */
+const TXT='#frage input,#mail .mf';
+function feldZeigen(){ const a=document.activeElement, alle=[$('weiter'),$('mailLos')]; alle.forEach(x=>x.classList.remove('hinter')); if(!a||!a.matches(TXT)) return;
+  const k=a.closest('#mail')?$('mailLos'):$('weiter'), v=window.visualViewport, sicht=()=>[v?v.offsetTop:0, v?v.offsetTop+v.height:innerHeight];
+  let [von,bis]=sicht(); const o=a.getBoundingClientRect().top, u=k.getBoundingClientRect().bottom;
+  const f=a.getBoundingClientRect().bottom;
+  if(u-o<=bis-von-28){ if(o<von+14||u>bis-14) scrollBy({top:o<von+14?o-von-14:u-bis+14}); } else if(o<von+14||f>bis-14) scrollBy({top:o-von-60});
+  [von,bis]=sicht(); if(document.documentElement.clientHeight-(bis-von)>120 && k.getBoundingClientRect().bottom>bis) k.classList.add('hinter'); }
+addEventListener('focusin',e=>{ document.body.classList.toggle('tastet',e.target.matches(TXT)); setTimeout(feldZeigen,350); }); addEventListener('input',()=>setTimeout(feldZeigen,50));
+addEventListener('focusout',()=>setTimeout(()=>{ const a=document.activeElement; if(!(a&&a.matches(TXT))) document.body.classList.remove('tastet'); feldZeigen(); },400));
+if(window.visualViewport) visualViewport.addEventListener('resize',()=>setTimeout(feldZeigen,60));
+$('vorname').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('mailAdr').focus(); } });
 $('markeStart').onclick=()=>zeige('start');
 $('zurueck').onclick=()=>{
   if($('ergebnis').classList.contains('active')||$('mail').classList.contains('active')) { frage(FRAGEN.length-1); verlauf.pop(); return; }
@@ -612,7 +634,7 @@ $('zurueck').onclick=()=>{
 $('lpZu').onclick=()=>$('lpHinter').classList.remove('auf');
 $('lpHinter').onclick=e=>{ if(e.target.id==='lpHinter') $('lpHinter').classList.remove('auf'); };
 /* Kommt sie aus Google zurück und das Handy hat neu geladen, geht es an derselben Stelle weiter */
-try{ let m=JSON.parse(localStorage.getItem('check24')||'null'); if(m&&Date.now()-m.zeit>864e5){ localStorage.removeItem('check24'); m=null; } if(m){ Object.assign(antw,m.antw); waehleFragen(); verlauf=m.verlauf; if(m.wo==='ergebnis'){ idx=m.idx; ergebnis(); zeige('ergebnis'); } else if(m.wo==='mail'){ idx=m.idx; zeigeMail(); } else frage(m.idx); } }catch(e){}
+try{ let m=JSON.parse(localStorage.getItem('check25')||'null'); if(m&&Date.now()-m.zeit>864e5){ localStorage.removeItem('check25'); m=null; } if(m){ Object.assign(antw,m.antw); waehleFragen(); verlauf=m.verlauf; if(m.wo==='ergebnis'){ idx=m.idx; ergebnis(); zeige('ergebnis'); } else if(m.wo==='mail'){ idx=m.idx; zeigeMail(); } else frage(m.idx); } }catch(e){}
 addEventListener('keydown',e=>{ if(e.key==='Escape') $('lpHinter').classList.remove('auf'); });
 
 
