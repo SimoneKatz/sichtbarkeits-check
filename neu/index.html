@@ -447,7 +447,7 @@ const wert=x=>typeof x==='function'?x():x;
 let FRAGEN=[];
 function waehleFragen(){ FRAGEN=ALLE.filter(f=>f.nurMit===undefined||f.nurMit===mitSeite()); }
 const antw={}; let idx=0; let verlauf=[]; waehleFragen();
-function merke(wo){ try{ localStorage.setItem('check26',JSON.stringify({antw,idx,verlauf,wo,zeit:Date.now()})); }catch(e){} }
+function merke(wo){ try{ localStorage.setItem('check27',JSON.stringify({antw,idx,verlauf,wo,zeit:Date.now()})); }catch(e){} }
 
 function zeige(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
@@ -573,15 +573,16 @@ function ergebnis(){
   $('tpCheck').hidden=antw.website!==JA;
 }
 function zeigeErgebnis(){ document.body.classList.remove('tastet'); ergebnis(); zeige('ergebnis'); merke('ergebnis'); }
-function nachricht(wort,satz){
-  return [`*${wort}*`,``,`Hallo Simone🌸 ${satz}`,``,`Leistung: ${leistung()}`,`Ort: ${ort()}`,...(mitSeite()?[`Website: ${willNeu()?'habe ich, ich brauche aber eine neue':'habe ich schon'}`]:[]),``,`Meine 3 Stellschrauben aus dem Sichtbarkeits-Check:`,...schrauben().map((s,i)=>`${i+1}. ${s[1]}`)].join('\n');
+function nachricht(satz,schluss){
+  const name=(antw.vorname||'').trim(), seite=willNeu()?'Habe ich, ich brauche aber eine neue':mitSeite()?'Habe ich schon':'Noch keine';
+  return ['Hallo Simone 🌸',satz+':','','✦ *Website:* '+seite,'✦ *Gefunden werden mit:* '+(antw.herz&&antw.herz!=='Etwas ganz anderes'?antw.herz+' · ':'')+leistung(),'✦ *Ort:* '+ort(),'','*Meine 3 Stellschrauben aus dem Sichtbarkeits-Check:*',...schrauben().map((s,i)=>(i+1)+'. '+s[1]),'',...(name?['Name: '+name,'']:[]),schluss].join('\n');
 }
-function whatsapp(wort,satz='dazu hätte ich gerne alle Infos.'){
-  const x=encodeURIComponent(nachricht(wort,satz)), wa=`https://wa.me/${NUMMER}?text=${x}`;
+function whatsapp(satz,schluss){
+  const x=encodeURIComponent(nachricht(satz,schluss)), wa=`https://wa.me/${NUMMER}?text=${x}`;
   if(!istLaptop()){ location.href=wa; return; }
   const box=$('lpQr'); box.innerHTML=''; box.style.display='';
   /* kurzer Text im Code, sonst wird er zu fein zum Scannen */
-  const kurz=`https://wa.me/${NUMMER}?text=`+encodeURIComponent(`${wort}: Hallo Simone, ${satz} (${leistung()}, ${ort()})`);
+  const kurz=`https://wa.me/${NUMMER}?text=`+encodeURIComponent(`Hallo Simone, ${satz} (${leistung()}, ${ort()})`);
   if(window.QRCode) new QRCode(box,{text:kurz,width:180,height:180,colorDark:'#1A1A2E',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.L}); else box.style.display='none';
   $('lpWeb').href=`https://web.whatsapp.com/send?phone=${NUMMER}&text=${x}`; $('lpHinter').classList.add('auf');
 }
@@ -597,11 +598,11 @@ $('mailForm').onsubmit=e=>{ e.preventDefault(); if($('mailLos').disabled) return
 /* Treppe */
 $('zuPunkt1').onclick=()=>$('ergListe').scrollIntoView({behavior:'smooth'});
 $('infoCheck').onclick=()=>{ location.href=ZIEL.webCheck; };
-$('infoSeite').onclick=()=>{ if(ZIEL.website==='whatsapp') whatsapp('Persönliche Website'); else location.href=ZIEL.website; };
-$('unsicher').onclick=()=>whatsapp('Sichtbarkeits-Check','ich bin noch unsicher, was zu mir passt.');
+$('infoSeite').onclick=()=>{ if(ZIEL.website==='whatsapp') whatsapp('ich hätte gerne alle Infos zur *persönlichen Website*','Bin gespannt auf deine Infos! 🌸'); else location.href=ZIEL.website; };
+$('unsicher').onclick=()=>whatsapp('ich bin noch unsicher, was zu mir passt','Bin gespannt auf deine Antwort! 🌸');
 /* Ereignisse */
 $('los').onclick=()=>{ verlauf=[]; frage(0); };
-$('neu').onclick=()=>{ Object.keys(antw).forEach(k=>delete antw[k]); verlauf=[]; try{ localStorage.removeItem('check26'); }catch(e){} $('mailForm').reset(); zeige('start'); };
+$('neu').onclick=()=>{ Object.keys(antw).forEach(k=>delete antw[k]); verlauf=[]; try{ localStorage.removeItem('check27'); }catch(e){} $('mailForm').reset(); zeige('start'); };
 let weg=false;
 $('schau').onclick=()=>{ merke('frage'); weg=true; try{ localStorage.setItem('check12weg','1'); }catch(e){} };
 function wiederDa(){ let w=weg; try{ w=w||localStorage.getItem('check12weg')==='1'; localStorage.removeItem('check12weg'); }catch(e){} weg=false;
@@ -639,7 +640,7 @@ $('zurueck').onclick=()=>{
 $('lpZu').onclick=()=>$('lpHinter').classList.remove('auf');
 $('lpHinter').onclick=e=>{ if(e.target.id==='lpHinter') $('lpHinter').classList.remove('auf'); };
 /* Kommt sie aus Google zurück und das Handy hat neu geladen, geht es an derselben Stelle weiter */
-try{ let m=JSON.parse(localStorage.getItem('check26')||'null'); if(m&&Date.now()-m.zeit>864e5){ localStorage.removeItem('check26'); m=null; } if(m){ Object.assign(antw,m.antw); waehleFragen(); verlauf=m.verlauf; if(m.wo==='ergebnis'){ idx=m.idx; ergebnis(); zeige('ergebnis'); } else if(m.wo==='mail'){ idx=m.idx; zeigeMail(); } else frage(m.idx); } }catch(e){}
+try{ let m=JSON.parse(localStorage.getItem('check27')||'null'); if(m&&Date.now()-m.zeit>864e5){ localStorage.removeItem('check27'); m=null; } if(m){ Object.assign(antw,m.antw); waehleFragen(); verlauf=m.verlauf; if(m.wo==='ergebnis'){ idx=m.idx; ergebnis(); zeige('ergebnis'); } else if(m.wo==='mail'){ idx=m.idx; zeigeMail(); } else frage(m.idx); } }catch(e){}
 addEventListener('keydown',e=>{ if(e.key==='Escape') $('lpHinter').classList.remove('auf'); });
 
 
