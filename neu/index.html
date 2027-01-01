@@ -296,7 +296,7 @@ body.auf-start main{min-height:calc(100svh - 30px - 64px - 77px)} @media(max-hei
 .schraube .mehr .tu{margin-top:10px}
 .btn.hinter{visibility:hidden}
 .randoben{display:none}
-@media(pointer:coarse){body.tastet{padding-bottom:50vh}.randoben{display:block;position:fixed;top:0;left:0;right:0;height:6px;background:#1A1A2E;z-index:50}}
+@media(pointer:coarse){body.tastet{padding-bottom:50vh}body.tastet .kopf,body.tastet #frage .fort,body.tastet .blase-zeile,body.tastet .hinweis,body.tastet #mail h2,body.tastet #frage .wrap:has(.detail-box) h2{display:none}body.tastet #kacheln{position:relative}body.tastet #kacheln .kachel:not(.gewaehlt):has(~ .detail-box){position:absolute;visibility:hidden}body.tastet .screen{padding-top:14px}.randoben{display:block;position:fixed;top:0;left:0;right:0;height:6px;background:#1A1A2E;z-index:50}}
 </style>
 </head>
 <body class="auf-start">
@@ -447,7 +447,7 @@ const wert=x=>typeof x==='function'?x():x;
 let FRAGEN=[];
 function waehleFragen(){ FRAGEN=ALLE.filter(f=>f.nurMit===undefined||f.nurMit===mitSeite()); }
 const antw={}; let idx=0; let verlauf=[]; waehleFragen();
-function merke(wo){ try{ localStorage.setItem('check25',JSON.stringify({antw,idx,verlauf,wo,zeit:Date.now()})); }catch(e){} }
+function merke(wo){ try{ localStorage.setItem('check26',JSON.stringify({antw,idx,verlauf,wo,zeit:Date.now()})); }catch(e){} }
 
 function zeige(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
@@ -457,7 +457,7 @@ function zeige(id){
   $('zurueck').classList.toggle('an', id==='frage'||id==='mail'||id==='ergebnis');
   scrollTo({top:0});
 }
-function frage(i){
+function frage(i){ document.body.classList.remove('tastet');
   waehleFragen(); idx=i; const f=FRAGEN[i]; const hin=wert(f.hinweis), opt=wert(f.opt);
   const s=f.schau&&f.schau(); $('schau').hidden=!s; $('rueckweg').hidden=!s; if(s){ $('schau').textContent=s[0]; $('schau').href=s[1]; }
   $('fortText').textContent=`Frage ${i+1} von ${FRAGEN.length}`;
@@ -478,8 +478,8 @@ function frage(i){
     sel.classList.add('mit-detail'); const d=document.createElement('div'); d.className='eigen-zeile detail-box';
     d.innerHTML='<label for="detailWort" class="detail-label">'+f.detail.label+'</label><input id="detailWort" autocomplete="off" enterkeyhint="next" placeholder="'+(typeof f.detail.ph==='object'?(f.detail.ph[antw[f.k]]||''):f.detail.ph)+'" maxlength="60">';
     sel.after(d); d.appendChild($('weiterZeile')); const inp=d.querySelector('input'); inp.value=antw[f.k+'Detail']||'';
-    inp.oninput=()=>{ antw[f.k+'Detail']=inp.value; pruefeWeiter(f); }; inp.onkeydown=e=>{ if(e.key==='Enter' && !$('weiter').disabled) weiter(); }; setTimeout(()=>inp.focus(),60); }
-  $('feldZeile').hidden=!f.feld; if(f.feld){ $('feldWort').placeholder=f.feld.ph; $('feldWort').value=antw[f.k]||''; setTimeout(()=>$('feldWort').focus(),60); }
+    inp.oninput=()=>{ antw[f.k+'Detail']=inp.value; pruefeWeiter(f); }; inp.onkeydown=e=>{ if(e.key==='Enter' && !$('weiter').disabled) weiter(); }; setTimeout(()=>fokus(inp),60); }
+  $('feldZeile').hidden=!f.feld; if(f.feld){ $('feldWort').placeholder=f.feld.ph; $('feldWort').value=antw[f.k]||''; setTimeout(()=>fokus($('feldWort')),60); }
   $('weiterZeile').hidden=!(f.multi||f.detail||f.feld);
   const mitEigen=f.eigen && (antw[f.k]||[]).includes(f.eigen);
   $('eigenZeile').hidden=!mitEigen;
@@ -572,7 +572,7 @@ function ergebnis(){
   /* Web-Check nur, wenn sie ihre Website behalten möchte (gleiche Aufteilung wie bei den Mails) */
   $('tpCheck').hidden=antw.website!==JA;
 }
-function zeigeErgebnis(){ ergebnis(); zeige('ergebnis'); merke('ergebnis'); }
+function zeigeErgebnis(){ document.body.classList.remove('tastet'); ergebnis(); zeige('ergebnis'); merke('ergebnis'); }
 function nachricht(wort,satz){
   return [`*${wort}*`,``,`Hallo Simone🌸 ${satz}`,``,`Leistung: ${leistung()}`,`Ort: ${ort()}`,...(mitSeite()?[`Website: ${willNeu()?'habe ich, ich brauche aber eine neue':'habe ich schon'}`]:[]),``,`Meine 3 Stellschrauben aus dem Sichtbarkeits-Check:`,...schrauben().map((s,i)=>`${i+1}. ${s[1]}`)].join('\n');
 }
@@ -589,7 +589,7 @@ function istLaptop(){ return matchMedia('(hover: hover) and (pointer: fine)').ma
 
 /* E-Mail-Schritt */
 function pruefeMail(){ $('mailLos').disabled=!($('vorname').value.trim()&&/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('mailAdr').value.trim())&&$('mailOk').checked); }
-function zeigeMail(){ $('vorname').value=antw.vorname||''; pruefeMail(); zeige('mail'); merke('mail'); }
+function zeigeMail(){ document.body.classList.remove('tastet'); $('vorname').value=antw.vorname||''; pruefeMail(); zeige('mail'); merke('mail'); }
 /* NOCH NICHT ANGESCHLOSSEN: hier kommt MailerLite rein. Gruppe wie am 30.12. entschieden, Vorname ins Feld „name“. */
 function sendeMail(){ const gruppe=antw.website===JA?'Check: mit Website':'Check: ohne Website'; if(!ZIEL.mail) return; throw new Error('MailerLite anschließen: '+gruppe); }
 $('mailAdr').oninput=pruefeMail; $('mailOk').onchange=pruefeMail; $('vorname').oninput=()=>{ antw.vorname=$('vorname').value; pruefeMail(); };
@@ -601,7 +601,7 @@ $('infoSeite').onclick=()=>{ if(ZIEL.website==='whatsapp') whatsapp('Persönlich
 $('unsicher').onclick=()=>whatsapp('Sichtbarkeits-Check','ich bin noch unsicher, was zu mir passt.');
 /* Ereignisse */
 $('los').onclick=()=>{ verlauf=[]; frage(0); };
-$('neu').onclick=()=>{ Object.keys(antw).forEach(k=>delete antw[k]); verlauf=[]; try{ localStorage.removeItem('check25'); }catch(e){} $('mailForm').reset(); zeige('start'); };
+$('neu').onclick=()=>{ Object.keys(antw).forEach(k=>delete antw[k]); verlauf=[]; try{ localStorage.removeItem('check26'); }catch(e){} $('mailForm').reset(); zeige('start'); };
 let weg=false;
 $('schau').onclick=()=>{ merke('frage'); weg=true; try{ localStorage.setItem('check12weg','1'); }catch(e){} };
 function wiederDa(){ let w=weg; try{ w=w||localStorage.getItem('check12weg')==='1'; localStorage.removeItem('check12weg'); }catch(e){} weg=false;
@@ -614,16 +614,21 @@ $('eigenWort').oninput=()=>{ antw[FRAGEN[idx].k+'Eigen']=$('eigenWort').value; p
 /* beim Tippen: Knopf unter das Feld, kurz verzoegert zurueck, damit der Tipp auf „Weiter“ sicher trifft */
 addEventListener('focusin',e=>{ if(e.target.matches('input')) document.body.classList.add('tippt'); });
 addEventListener('focusout',()=>setTimeout(()=>{ if(!(document.activeElement&&document.activeElement.matches('input'))) document.body.classList.remove('tippt'); },400));
-/* v25: Tastatur offen: Feld UND Knopf ins sichtbare Stueck schieben. Passt der Knopf nicht hin, bleibt er unsichtbar, damit nichts Gruenes durch die Tastatur schimmert (Simone 1.1.2027) */
-const TXT='#frage input,#mail .mf';
-function feldZeigen(){ const a=document.activeElement, alle=[$('weiter'),$('mailLos')]; alle.forEach(x=>x.classList.remove('hinter')); if(!a||!a.matches(TXT)) return;
-  const k=a.closest('#mail')?$('mailLos'):$('weiter'), v=window.visualViewport, sicht=()=>[v?v.offsetTop:0, v?v.offsetTop+v.height:innerHeight];
-  let [von,bis]=sicht(); const o=a.getBoundingClientRect().top, u=k.getBoundingClientRect().bottom;
-  const f=a.getBoundingClientRect().bottom;
-  if(u-o<=bis-von-28){ if(o<von+14||u>bis-14) scrollBy({top:o<von+14?o-von-14:u-bis+14}); } else if(o<von+14||f>bis-14) scrollBy({top:o-von-60});
-  [von,bis]=sicht(); if(document.documentElement.clientHeight-(bis-von)>120 && k.getBoundingClientRect().bottom>bis) k.classList.add('hinter'); }
-addEventListener('focusin',e=>{ document.body.classList.toggle('tastet',e.target.matches(TXT)); setTimeout(feldZeigen,350); }); addEventListener('input',()=>setTimeout(feldZeigen,50));
-addEventListener('focusout',()=>setTimeout(()=>{ const a=document.activeElement; if(!(a&&a.matches(TXT))) document.body.classList.remove('tastet'); feldZeigen(); },400));
+/* v26: Am Handy klappt beim Tippen alles ueber dem Feld weg (CSS body.tastet), so stehen Feld und Knopf oben, egal wie hoch die Tastatur ist.
+   Ueber der iPhone-Tastatur schwebt noch eine Leiste (rund 65 px), deshalb wird dort mit 46 % der Hoehe gerechnet. */
+const TXT='#frage input,#mail .mf', TOUCH=matchMedia('(pointer:coarse)').matches, IOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
+function tippt(an){ document.body.classList.toggle('tastet',!!an&&TOUCH); }
+function fokus(el){ if(TOUCH&&performance.now()<1500) return; tippt(true); scrollTo(0,0); el.focus({preventScroll:true}); }
+function feldZeigen(){ const a=document.activeElement, alle=[$('weiter'),$('mailLos')]; alle.forEach(x=>x.classList.remove('hinter')); if(!TOUCH||!a||!a.matches(TXT)) return;
+  const k=a.closest('#mail')?$('mailLos'):$('weiter'), v=window.visualViewport, von=v?v.offsetTop:0, H=document.documentElement.clientHeight;
+  const offen=IOS||(v&&H-v.height>120), bis=Math.min(v?von+v.height:H, IOS?von+H*.46:H);
+  if(!offen) return; const r=a.getBoundingClientRect(); if(scrollY>0&&r.top<von+30) scrollTo(0,0); else if(r.bottom>bis-8) scrollBy(0,r.top-von-40);
+  if(k.getBoundingClientRect().bottom>bis) k.classList.add('hinter'); }
+function nachsehen(){ [80,350,700,1100].forEach(t=>setTimeout(feldZeigen,t)); }
+addEventListener('focusin',e=>{ if(e.target.matches(TXT)){ tippt(true); nachsehen(); } }); addEventListener('input',()=>setTimeout(feldZeigen,50));
+addEventListener('focusout',()=>setTimeout(()=>{ const a=document.activeElement; if(!(a&&a.matches(TXT))) tippt(false); feldZeigen(); },400));
+addEventListener('touchstart',e=>{ const a=document.activeElement; if(a&&a.matches(TXT)&&!e.target.closest('input,button,a,label')) a.blur(); },{passive:true});
+$('mailOk').addEventListener('change',()=>{ const a=document.activeElement; if(a&&a.matches('#mail .mf')) a.blur(); });
 if(window.visualViewport) visualViewport.addEventListener('resize',()=>setTimeout(feldZeigen,60));
 $('vorname').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('mailAdr').focus(); } });
 $('markeStart').onclick=()=>zeige('start');
@@ -634,7 +639,7 @@ $('zurueck').onclick=()=>{
 $('lpZu').onclick=()=>$('lpHinter').classList.remove('auf');
 $('lpHinter').onclick=e=>{ if(e.target.id==='lpHinter') $('lpHinter').classList.remove('auf'); };
 /* Kommt sie aus Google zurück und das Handy hat neu geladen, geht es an derselben Stelle weiter */
-try{ let m=JSON.parse(localStorage.getItem('check25')||'null'); if(m&&Date.now()-m.zeit>864e5){ localStorage.removeItem('check25'); m=null; } if(m){ Object.assign(antw,m.antw); waehleFragen(); verlauf=m.verlauf; if(m.wo==='ergebnis'){ idx=m.idx; ergebnis(); zeige('ergebnis'); } else if(m.wo==='mail'){ idx=m.idx; zeigeMail(); } else frage(m.idx); } }catch(e){}
+try{ let m=JSON.parse(localStorage.getItem('check26')||'null'); if(m&&Date.now()-m.zeit>864e5){ localStorage.removeItem('check26'); m=null; } if(m){ Object.assign(antw,m.antw); waehleFragen(); verlauf=m.verlauf; if(m.wo==='ergebnis'){ idx=m.idx; ergebnis(); zeige('ergebnis'); } else if(m.wo==='mail'){ idx=m.idx; zeigeMail(); } else frage(m.idx); } }catch(e){}
 addEventListener('keydown',e=>{ if(e.key==='Escape') $('lpHinter').classList.remove('auf'); });
 
 
